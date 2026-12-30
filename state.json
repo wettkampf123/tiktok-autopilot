@@ -1,1 +1,127 @@
-{"folgen": []}
+{
+ "folgen": [
+  {
+   "nr": 1,
+   "modus": "gebiet",
+   "thema": "essen",
+   "seed": 100,
+   "status": "geplant",
+   "slot": "2026-12-30T16:45:00+00:00",
+   "ranking": [
+    4,
+    7,
+    11,
+    0,
+    8,
+    2,
+    6,
+    3,
+    9,
+    10,
+    5,
+    1
+   ],
+   "post": "6b34e8522d966fc1e390dce6"
+  },
+  {
+   "nr": 2,
+   "modus": "ring",
+   "thema": "laender",
+   "seed": 200,
+   "status": "geplant",
+   "slot": "2026-12-30T19:30:00+00:00",
+   "ranking": [
+    11,
+    5,
+    10,
+    3,
+    12,
+    14,
+    4,
+    9,
+    6,
+    2,
+    13,
+    0,
+    8,
+    15,
+    1,
+    7
+   ],
+   "post": "6b34e8546fcef7f14cec1abd"
+  },
+  {
+   "nr": 3,
+   "modus": "rennen",
+   "thema": "monate",
+   "seed": 300,
+   "status": "geplant",
+   "slot": "2026-12-31T11:15:00+00:00",
+   "ranking": [
+    1,
+    6,
+    7,
+    9,
+    2,
+    4,
+    8,
+    11,
+    3,
+    0,
+    5,
+    10
+   ],
+   "post": "6b34e8561ce30ac4b7d97ecf"
+  },
+  {
+   "nr": 4,
+   "modus": "gebiet",
+   "thema": "buchstaben",
+   "seed": 400,
+   "status": "geplant",
+   "slot": "2026-12-31T16:45:00+00:00",
+   "ranking": [
+    15,
+    1,
+    4,
+    14,
+    0,
+    7,
+    3,
+    2,
+    8,
+    5,
+    9,
+    12,
+    13,
+    11,
+    10,
+    6
+   ],
+   "post": "6b34e858066df54c82731f28"
+  },
+  {
+   "nr": 5,
+   "modus": "rennen",
+   "thema": "sternzeichen",
+   "seed": 500,
+   "status": "geplant",
+   "slot": "2026-12-31T19:30:00+00:00",
+   "ranking": [
+    8,
+    1,
+    2,
+    6,
+    7,
+    0,
+    5,
+    3,
+    10,
+    11,
+    9,
+    4
+   ],
+   "post": "6b34e85a066df54c82731f47"
+  }
+ ]
+}
