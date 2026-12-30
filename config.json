@@ -1,0 +1,13 @@
+{
+  "zeitzone": "Europe/Berlin",
+  "slots": [
+    "12:15",
+    "17:45",
+    "20:30"
+  ],
+  "vorlauf_stunden": 34,
+  "max_warteschlange": 8,
+  "ki_kennzeichnung": true,
+  "ziel_euro_pro_monat": 2000,
+  "rpm_euro_annahme": 0.4
+}

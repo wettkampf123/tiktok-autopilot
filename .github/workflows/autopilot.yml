@@ -1,0 +1,64 @@
+name: TikTok-Autopilot
+on:
+  schedule:            # zweimal am Tag; der zweite Lauf ist die Reserve und tut meist nichts
+    - cron: "23 2 * * *"
+    - cron: "41 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write      # state.json speichern
+  pages: write         # Videos für Buffer bereitstellen
+  id-token: write
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+jobs:
+  lauf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    env:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      TIKTOK_CHANNEL_ID: ${{ vars.TIKTOK_CHANNEL_ID }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/cache@v6
+        with:
+          path: models
+          key: thorsten-high-1
+      - run: bash scripts/setup.sh
+      - name: Verbindung prüfen
+        run: python -m autopilot pruefen
+      - name: Ergebnisse auswerten
+        run: python -m autopilot auswerten
+      - name: Neue Videos erzeugen
+        run: python -m autopilot rendern
+      - name: Videos bereitstellen
+        run: python -m autopilot seite
+        env:
+          MEDIA_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v5
+      - name: Auf TikTok einplanen
+        run: python -m autopilot posten
+        env:
+          MEDIA_BASE_URL: ${{ steps.pages.outputs.page_url }}
+      - name: Stand speichern
+        if: always()
+        run: |
+          git config user.name "tiktok-autopilot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || { git commit -qm "Stand aktualisiert"; git pull -q --rebase; git push -q; }
+      - name: Bericht
+        if: always()
+        run: python -m autopilot bericht

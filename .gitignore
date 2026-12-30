@@ -1,0 +1,6 @@
+models/
+videos/
+_site/
+__pycache__/
+.pytest_cache/
+*.tmp
