@@ -5,7 +5,7 @@
    "modus": "gebiet",
    "thema": "essen",
    "seed": 100,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2026-12-30T16:45:00+00:00",
    "ranking": [
     4,
@@ -21,14 +21,15 @@
     5,
     1
    ],
-   "post": "6b34e8522d966fc1e390dce6"
+   "post": "6b34e8522d966fc1e390dce6",
+   "views": 0.0
   },
   {
    "nr": 2,
    "modus": "ring",
    "thema": "laender",
    "seed": 200,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2026-12-30T19:30:00+00:00",
    "ranking": [
     11,
@@ -48,7 +49,8 @@
     1,
     7
    ],
-   "post": "6b34e8546fcef7f14cec1abd"
+   "post": "6b34e8546fcef7f14cec1abd",
+   "views": 0.0
   },
   {
    "nr": 3,
@@ -122,6 +124,29 @@
     4
    ],
    "post": "6b34e85a066df54c82731f47"
+  },
+  {
+   "nr": 6,
+   "modus": "ring",
+   "thema": "essen",
+   "seed": 600,
+   "status": "geplant",
+   "slot": "2027-01-01T11:15:00+00:00",
+   "ranking": [
+    6,
+    4,
+    3,
+    7,
+    0,
+    1,
+    9,
+    5,
+    8,
+    11,
+    10,
+    2
+   ],
+   "post": "6b35c8d00ddb17bb3e357d8c"
   }
  ]
 }
