@@ -22,7 +22,7 @@
     1
    ],
    "post": "6b34e8522d966fc1e390dce6",
-   "views": 0.0
+   "views": 84.0
   },
   {
    "nr": 2,
@@ -50,14 +50,14 @@
     7
    ],
    "post": "6b34e8546fcef7f14cec1abd",
-   "views": 0.0
+   "views": 87.0
   },
   {
    "nr": 3,
    "modus": "rennen",
    "thema": "monate",
    "seed": 300,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2026-12-31T11:15:00+00:00",
    "ranking": [
     1,
@@ -73,7 +73,8 @@
     5,
     10
    ],
-   "post": "6b34e8561ce30ac4b7d97ecf"
+   "post": "6b34e8561ce30ac4b7d97ecf",
+   "views": 0.0
   },
   {
    "nr": 4,
@@ -147,6 +148,60 @@
     2
    ],
    "post": "6b35c8d00ddb17bb3e357d8c"
+  },
+  {
+   "nr": 7,
+   "modus": "gebiet",
+   "thema": "buchstaben",
+   "seed": 700,
+   "status": "geplant",
+   "slot": "2027-01-01T16:45:00+00:00",
+   "ranking": [
+    8,
+    2,
+    1,
+    11,
+    4,
+    7,
+    3,
+    9,
+    13,
+    12,
+    14,
+    6,
+    5,
+    10,
+    15,
+    0
+   ],
+   "post": "6b366740bb0f54f22de8c47c"
+  },
+  {
+   "nr": 8,
+   "modus": "ring",
+   "thema": "laender",
+   "seed": 800,
+   "status": "geplant",
+   "slot": "2027-01-01T19:30:00+00:00",
+   "ranking": [
+    5,
+    9,
+    8,
+    3,
+    13,
+    0,
+    7,
+    15,
+    10,
+    1,
+    6,
+    14,
+    12,
+    2,
+    11,
+    4
+   ],
+   "post": "6b366740bb0f54f22de8c47e"
   }
  ]
 }
