@@ -12,12 +12,18 @@ from zoneinfo import ZoneInfo
 import soundfile
 
 from . import audio, render, sim
+from .katalog import FARBEN, SZENEN
 from .themes import MODES, PUNKTE, THEMES
 
 ROOT = Path(__file__).parent.parent
 CONFIG = json.loads((ROOT / "config.json").read_text())
 STATE = ROOT / "state.json"
 VIDEOS = ROOT / "videos"
+
+
+def formate():
+    """Was der Kanal gerade zeigt: (Szenen, Themen). Umschaltbar in config.json."""
+    return (SZENEN, FARBEN) if CONFIG["format"] == "ruhig" else (MODES, THEMES)
 
 
 def load():
@@ -58,6 +64,7 @@ def weights(state, key, names, t0):
     """Was besser läuft, kommt öfter dran; jeder Eintrag behält eine Mindestchance."""
     old = [f for f in state["folgen"] if f.get("views") is not None and f.get("slot")
            and datetime.fromisoformat(f["slot"]) < t0 - timedelta(hours=48)]
+    old = [f for f in old if f[key] in names]
     med = statistics.median([f["views"] for f in old]) if len(old) >= 6 else 0
     out = {}
     for n in names:
@@ -66,11 +73,18 @@ def weights(state, key, names, t0):
     return out
 
 
+def veraltet(state, t0):
+    """Noch nicht erschienene Beiträge aus einem Format, das der Kanal nicht mehr zeigt"""
+    ab = (t0 + timedelta(minutes=30)).isoformat()
+    return [f for f in state["folgen"] if f["status"] == "geplant" and f["slot"] > ab and f["modus"] not in formate()[0]]
+
+
 def choose(state, nr, t0):
     rng = random.Random(f"wahl-{nr}")
     last = state["folgen"][-2:]
-    m = {k: v for k, v in weights(state, "modus", list(MODES), t0).items() if not last or k != last[-1]["modus"]}
-    t = {k: v for k, v in weights(state, "thema", list(THEMES), t0).items() if k not in [f["thema"] for f in last]}
+    modi, themen = formate()
+    m = {k: v for k, v in weights(state, "modus", list(modi), t0).items() if not last or k != last[-1]["modus"]}
+    t = {k: v for k, v in weights(state, "thema", list(themen), t0).items() if k not in [f["thema"] for f in last]}
     pick = lambda d: rng.choices(list(d), list(d.values()))[0]
     return pick(m), pick(t)
 
@@ -88,6 +102,10 @@ def table(state, thema, ranking, before):
 
 
 def caption(f):
+    if f["modus"] in SZENEN:
+        sz = SZENEN[f["modus"]]
+        zeile = sz["zeilen"][(f["nr"] // len(SZENEN)) % len(sz["zeilen"])].format(n=f["anzahl"])
+        return f"{zeile}\n{sz['titel']} No. {f['nr']} · 3D simulation\n\n#satisfying #oddlysatisfying #asmr {sz['tags']}"
     th, mo = THEMES[f["thema"]], MODES[f["modus"]]
     rng = random.Random(f"text-{f['nr']}")
     frage = th["frage"].format(verb=mo["verb"])
@@ -105,8 +123,23 @@ def path(f):
     return VIDEOS / f"folge-{f['nr']:05d}.mp4"
 
 
+def render_ruhig(f):
+    from . import satisfy                      # erst hier: lädt Numba und MuJoCo
+    v = satisfy.ORIGINAL[f["modus"]] if f.get("original") else satisfy.variante(f["modus"], f["seed"])
+    sc = satisfy.bauen(f["modus"], f["thema"], v)
+    f["anzahl"] = int(sc.anzahl)
+    VIDEOS.mkdir(exist_ok=True)
+    out, tmp = path(f), path(f).with_suffix(".tmp.mp4")
+    satisfy.video(sc, tmp, f["seed"])
+    check_video(tmp, 8, 60)
+    tmp.replace(out)
+    return out
+
+
 def render_episode(state, f):
-    """Gleiche Folge -> gleiche Simulation. Füllt f['ranking'] und schreibt das geprüfte Video."""
+    """Gleiche Folge -> gleiche Simulation. Füllt f['ranking'] bzw. f['anzahl'] und schreibt das geprüfte Video."""
+    if f["modus"] in SZENEN:
+        return render_ruhig(f)
     th, mo = THEMES[f["thema"]], MODES[f["modus"]]
     n = len(th["teams"])
     res = sim.find_good(f["modus"], n, f["seed"])
@@ -126,7 +159,7 @@ def render_episode(state, f):
     return out
 
 
-def check_video(p):
+def check_video(p, kurz=61.5, lang=110):
     """Bricht ab, wenn das Video nicht TikTok-tauglich ist."""
     info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(p)],
                                      capture_output=True, text=True, check=True).stdout)
@@ -138,8 +171,8 @@ def check_video(p):
         bad.append("Bildformat falsch")
     if len(a) != 1 or a[0]["codec_name"] != "aac":
         bad.append("Tonspur fehlt")
-    if not 61.5 <= dur <= 110:
-        bad.append(f"Länge {dur:.1f} s (nötig: über eine Minute)")
+    if not kurz <= dur <= lang:
+        bad.append(f"Länge {dur:.1f} s (erlaubt: {kurz:g} bis {lang:g})")
     if size > 95e6:
         bad.append(f"Datei zu groß ({size / 1e6:.0f} MB)")
     log = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(p), "-vf", "scale=270:-2,freezedetect=n=-60dB:d=3,blackdetect=d=0.5",
@@ -160,14 +193,19 @@ def check_video(p):
 def new_episode(state, t0):
     nr = max([f["nr"] for f in state["folgen"]], default=0) + 1
     modus, thema = choose(state, nr, t0)
-    for versuch in range(3):
+    orig = [m for m in SZENEN if not any(x["modus"] == m for x in state["folgen"])] if CONFIG["format"] == "ruhig" else []
+    if orig:                                   # zuerst die drei abgenommenen Videos
+        modus, thema = orig[0], "regenbogen"
+    for versuch in range(5):
         f = dict(nr=nr, modus=modus, thema=thema, seed=nr * 100 + versuch, status="fertig", slot=None)
+        if orig and versuch == 0:
+            f["original"] = True
         try:
             render_episode(state, f)
             break
         except RuntimeError as e:
             print(f"Folge {nr}, Versuch {versuch + 1}: {e}")
-            if versuch == 2:
+            if versuch == 4:
                 raise
     state["folgen"].append(f)
     return f
@@ -183,7 +221,7 @@ def report(state, t0, cfg=CONFIG):
              f"- Folgen gesamt: {len(state['folgen'])}, veröffentlicht in 30 Tagen: {len(recent)}",
              f"- Aufrufe dieser Folgen: {views:,.0f}".replace(",", "."),
              f"- Für {cfg['ziel_euro_pro_monat']} € nötig (Annahme {cfg['rpm_euro_annahme']} € je 1.000 vergütete Aufrufe): {goal:,.0f}".replace(",", ".")]
-    for key, names in (("modus", MODES), ("thema", THEMES)):
+    for key, names in zip(("modus", "thema"), formate()):
         w = weights(state, key, list(names), t0)
         s = sum(w.values())
         lines.append(f"- Gewichtung {key}: " + ", ".join(f"{k} {100 * v / s:.0f} %" for k, v in sorted(w.items(), key=lambda x: -x[1])))

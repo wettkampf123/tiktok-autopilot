@@ -1,10 +1,9 @@
 """Ruhige Videos ohne Sprache: echte Physik, Raytracing, Klang aus den tatsächlichen Aufprallen.
-Braucht zusätzlich: pip install numba mujoco scipy (nicht Teil des täglichen Laufs).
-Aufruf: python3 -m autopilot.satisfy domino|murmeln|pendel OUT.mp4 [--bild T OUT.png]
+Testvideo: python -m autopilot demo domino ozean 7
 Maße in cm (Pendel: dm), Zeit in s, echte Erdbeschleunigung, Echtzeit."""
 import math
+import random
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
@@ -12,9 +11,10 @@ import numpy as np
 from numba import njit
 
 from . import trace as T
+from .katalog import FARBEN
 
 W, H, FPS, SR = 1080, 1920, 60, 48000
-PENTA = [0, 2, 4, 7, 9]
+SKALEN = [(0, 2, 4, 7, 9), (0, 3, 5, 7, 10), (0, 2, 5, 7, 9), (0, 2, 3, 7, 9)]      # Fünftonleitern
 
 
 def lch(h, L=.70, C=.165):
@@ -30,8 +30,35 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
-def note(i, base=57):
-    return 440 * 2 ** ((base + 12 * (i // 5) + PENTA[i % 5] - 69) / 12)
+def note(i, base=57, skala=SKALEN[0]):
+    return 440 * 2 ** ((base + 12 * (i // 5) + skala[i % 5] - 69) / 12)
+
+
+def farbe(p, x, L, C):
+    """Farbe der Farbwelt p an der Stelle x (0..1)"""
+    return lch(p["h0"] + p["span"] * x, L + p.get("L", 0) + p.get("dl", 0) * (x - .5), C * p.get("C", 1))
+
+
+# Die drei Szenen so, wie sie zuerst abgenommen wurden
+ORIGINAL = dict(domino=dict(form="spirale", r0=29.5, arm=3.9, gap=2.05, skala=0, ton=0),
+                murmeln=dict(form="glocke", n=280, seed=4, rand=.2, skala=0, ton=0),
+                pendel=dict(n=13, cycle=20, k0=16, amp=32., skala=0, ton=0))
+
+
+def variante(kind, seed):
+    """Zu jedem Startwert gehört genau eine Spielart der Szene."""
+    q = random.Random(f"{kind}-{seed}")
+    v = dict(skala=q.randrange(len(SKALEN)), ton=q.choice([-3, -2, 0, 2, 3]))
+    if kind == "domino":
+        v.update(form=q.choice(["spirale", "doppel", "schlange", "blume"]), r0=q.uniform(28, 31), arm=q.uniform(3.9, 4.3), gap=q.uniform(1.95, 2.15),
+                 zacken=q.choice([4, 5, 6, 7]), reihen=q.choice([11, 12, 13]))
+    elif kind == "murmeln":
+        form = q.choice(["glocke", "zwei", "schwenk"])
+        v.update(form=form, n=q.randrange(235, 256) if form == "glocke" else q.randrange(260, 286), seed=q.randrange(1, 10 ** 6))
+    else:
+        c = q.choice([18, 20, 22, 24])
+        v.update(n=q.choice([11, 12, 13, 14, 15]), cycle=c, k0=round(c / 1.25), amp=q.uniform(28, 33))
+    return v
 
 
 # ================================================================ Klang
@@ -85,25 +112,61 @@ class Mix:
 
 
 # ================================================================ 1 Domino
-def domino_sim(dur=14.5):
-    import mujoco
-    hx, hy, hz = .375, 1.2, 2.4                              # 7,5 x 24 x 48 mm
-    gap, r0, r1, arm = 2.05, 29.5, 3.0, 3.9
+def spirale(r0, arm, gap, eps=0., k=5):
+    """Von außen zur Mitte; eps > 0 wellt die Bahn zur Blume."""
     pts, th, r = [], 0., r0
-    while r > r1:
-        pts.append((r * math.cos(th), r * math.sin(th), th))
+    while r > 3.0:
+        e = eps * min(1., max(0., (r - 9.5) / 8))
+        f = 1 + e * math.cos(k * th)
+        pts.append((r * f * math.cos(th), r * f * math.sin(th)))
         b = (arm if r > 9.5 else min(14., arm + (9.5 - r) * 6)) / (2 * math.pi)     # am Ende zur Mitte hin
-        ds = gap / math.hypot(r, b)
+        ds = gap / math.hypot(r * f, b * f + r * e * k * math.sin(k * th))
         th += ds
         r -= b * ds
-    pts = np.array(pts)
+    return np.array(pts)
+
+
+def gleichmaessig(p, gap):
+    """Punkte im festen Abstand entlang einer fein abgetasteten Linie"""
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    t = np.arange(0, s[-1], gap)
+    return np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], 1)
+
+
+def domino_bahn(v):
+    form, gap = v["form"], v["gap"]
+    if form == "spirale":
+        return spirale(v["r0"], v["arm"], gap)
+    if form == "blume":
+        return spirale(v["r0"] / 1.07, v["arm"] + .9, gap, .07, v["zacken"])
+    bogen = lambda c, r, a, b: np.stack([c[0] + r * np.cos(np.linspace(a, b, 60)), c[1] + r * np.sin(np.linspace(a, b, 60))], 1)
+    if form == "doppel":                                     # hinein, S-Bogen durch die Mitte, auf der zweiten Spur hinaus
+        b, R = 2 * v["arm"] / (2 * math.pi), 7.4
+        th = np.linspace(0, (v["r0"] - R) / b, 4000)
+        ein = np.stack([(v["r0"] - b * th) * np.cos(th), (v["r0"] - b * th) * np.sin(th)], 1)
+        A, w = ein[-1], th[-1]
+        return gleichmaessig(np.concatenate([ein, bogen(A / 2, R / 2, w, w + math.pi)[1:], bogen(-A / 2, R / 2, w, w - math.pi)[1:], -ein[::-1][1:]]), gap)
+    m, p, x = v["reihen"], 6.4, 13.5                         # Schlange: Reihen mit Kehren
+    y0, teile = -(m - 1) * p / 2, []
+    for i in range(m):
+        y, sg = y0 + i * p, 1 if i % 2 == 0 else -1
+        teile.append(np.array([(-sg * x, y), (sg * x, y)]))
+        if i < m - 1:
+            teile.append(bogen((sg * x, y + p / 2), p / 2, -math.pi / 2, sg * math.pi - math.pi / 2)[1:-1])
+    return gleichmaessig(np.concatenate(teile), gap)
+
+
+def domino_sim(v):
+    import mujoco
+    hx, hy, hz = .375, 1.2, 2.4                              # 7,5 x 24 x 48 mm
+    pts = domino_bahn(v)
     d = np.gradient(pts[:, :2], axis=0)
     yaw = np.arctan2(d[:, 1], d[:, 0])
     n = len(pts)
     R = 1.9
     e = pts[-1, :2] + (hx + 1.75 + R) * d[-1] / np.linalg.norm(d[-1])
     body = "".join(f'<body pos="{x:.5f} {y:.5f} {hz}" euler="0 0 {a:.6f}"><freejoint/><geom type="box" size="{hx} {hy} {hz}" density="1.1"/></body>'
-                   for (x, y, _), a in zip(pts, yaw))
+                   for (x, y), a in zip(pts, yaw))
     xml = f"""<mujoco><compiler angle="radian"/><option timestep="0.0005" gravity="0 0 -981" integrator="implicitfast" cone="elliptic" iterations="30"/>
     <size memory="400M"/><default><geom friction="0.35 0.01 0.005" solref="0.0015 0.7" solimp="0.95 0.99 0.005" condim="3"/></default>
     <worldbody><geom type="plane" size="100 100 1" friction="0.5 0.01 0.005"/>{body}
@@ -112,16 +175,18 @@ def domino_sim(dur=14.5):
     m.opt.enableflags |= int(getattr(mujoco.mjtEnableBit, "mjENBL_SLEEP", 0))
     D = mujoco.MjData(m)
     mujoco.mj_forward(m, D)
-    assert not (D.contact.geom[:, 0] > 0).any(), 'Teile überlappen beim Start'
+    if (D.contact.geom[:, 0] > 0).any():
+        raise RuntimeError('Steine überlappen beim Start')
     dt = m.opt.timestep
     per = round(1 / FPS / dt * 3) / 3
-    frames = int(dur * FPS)
-    P, Q = np.zeros((frames, n + 1, 3), np.float32), np.zeros((frames, n + 1, 4), np.float32)
+    P, Q = [], []
     ev, last = [], {}
     push = .3
     step = 0
     depth = 0.
-    for f in range(frames):
+    f, lag, neu, ruhe = -1, np.zeros(n, bool), 0, 0
+    while ruhe < (3.1 * FPS if lag.all() else 1.5 * FPS):          # bis alles liegt oder die Kette stockt
+        f += 1
         while step * dt < f / FPS - 1e-9:
             t = step * dt
             D.xfrc_applied[1] = 0
@@ -153,8 +218,14 @@ def domino_sim(dur=14.5):
                     vn = abs(float((vel(b) - vel(a)) @ c.frame[j, :3]))
                     if vn > 3:
                         ev.append((t, a, b, vn, *c.pos[j]))
-        P[f] = D.xpos[1:]
-        Q[f] = D.xquat[1:]
+        P.append(D.xpos[1:].astype(np.float32))
+        Q.append(D.xquat[1:].astype(np.float32))
+        lag |= D.xmat[1:n + 1, 8] < .9
+        ruhe = ruhe + 1 if lag.sum() == neu and f > push * FPS else 0
+        neu = lag.sum()
+    if not lag.all():
+        raise RuntimeError(f'Die Kette stockt nach {lag.sum()} von {n} Steinen')
+    P, Q = np.array(P), np.array(Q)
     return dict(P=P, Q=Q, ev=np.array(ev), n=n, R=R, half=(hx, hy, hz), depth=depth, yaw=yaw)
 
 
@@ -166,49 +237,56 @@ def quat(q):
 
 
 class Domino:
-    dur = 10.6
     sim = staticmethod(domino_sim)
 
-    def __init__(self, s):
-        self.s = s
-        n = s["n"]
+    def __init__(self, s, v, pal):
+        self.s, self.v = s, v
+        n = self.anzahl = s["n"]
         sc = self.sc = T.Scene(n + 1)
         sc.kind[:n] = T.BOX
         sc.h[:n] = s["half"]
         sc.h[n] = s["R"]
         sc.col[:n] = (.80, .76, .70)
         for i in range(n):
-            sc.col2[i] = lch(8 - 285 * i / n, .64, .18)
+            sc.col2[i] = farbe(pal, i / n, .64, .18)
         sc.mat[n], sc.col[n] = T.METAL, (1., .70, .28)
-        sc.pc[0], sc.pg[0] = (.010, .013, .026), .55
-        sc.pg[2], sc.pc[2] = 200., (.006, .008, .016)
+        sc.pc[0], sc.pg[0] = pal["boden"], .55
+        sc.pg[2], sc.pc[2] = 200., np.array(pal["boden"]) * .55
         sc.sun, sc.amb, sc.cell, sc.ao_len = 1.75, .38, 2.6, 4.
         sc.light[:] = (-45, -35, 85)
         up = quat(s["Q"].reshape(-1, 4))[:, 2, 2].reshape(len(s["Q"]), -1)[:, :n]
         self.tilt = np.array([np.argmax(up[:, i] < .9) if (up[:, i] < .9).any() else 10 ** 6 for i in range(n)])
-        front = np.array([(self.tilt <= f).sum() for f in range(len(up))], float)
-        k = np.hanning(61); k /= k.sum()                     # Kamera gleitet der Welle nach
-        self.front = np.convolve(np.pad(front, 30, "edge"), k, "valid")
-        self.end = self.tilt[self.tilt < 10 ** 6].max() / FPS
+        self.end = self.tilt.max() / FPS
+        self.dur = round(self.end + 2.9, 1)
+        if (np.diff(self.tilt) < -1).any():
+            raise RuntimeError("Steine fallen nicht der Reihe nach")
+        if not (s["ev"][:, 2] == n + 1).any():
+            raise RuntimeError("Die goldene Kugel wird nicht getroffen")
+        self.p0 = s["P"][0][0, :2].astype(float)
 
     def at(self, f):
         s, sc, n = self.s, self.sc, self.s["n"]
         sc.c[:], sc.R[:] = s["P"][f], quat(s["Q"][f])
         t = f / FPS
         # ruhige Fahrt: nah am ersten Stein beginnen, dann langsam über die Spirale steigen
-        q, u = ease((t - .45) / 5.4), t / self.dur
-        a = -.62 - .55 * u
-        r, z = 46 * (1 - q) + 30 * q, 12 * (1 - q) + 106 * q
-        eye = np.array([r * math.cos(a), r * math.sin(a), z])
-        look = np.array([27., 3.5, 1.5]) * (1 - q) ** 1.6
+        q, u = ease((t - .45) / (.7 * self.end)), t / self.dur
+        if self.v["form"] == "schlange":
+            hoch = 1.9 * (abs(self.p0[1]) + 6)
+            near, far = np.array([self.p0[0] - 25, self.p0[1] - 9, 12]), np.array([4 * math.sin(1.5 * u), -.25 * hoch, hoch])
+            eye, vor = near * (1 - q) + far * q, (3.5, 2.5)
+        else:
+            a = -.62 - .55 * u
+            r, z = 46 * (1 - q) + 30 * q, 12 * (1 - q) + 106 * q * self.v["r0"] / 29.5
+            eye, vor = np.array([r * math.cos(a), r * math.sin(a), z]), (-2.5, 3.5)
+        look = np.array([self.p0[0] + vor[0], self.p0[1] + vor[1], 1.5]) * (1 - q) ** 1.6
         return T.camera(eye, look, 34, W), 1.15
 
     def sound(self, rng):
         s, mx, n = self.s, Mix(self.dur), self.s["n"]
         tones = [[modal([f * 2, f * 5.4, f * 8.9, 2900 * rng.uniform(.94, 1.06), 4700], [.034, .018, .011, .012, .007], [.75, .4, .25, .55, .4], rng, .4, .8)
-                  for _ in range(4)] for f in (note(i, 57) for i in range(15))]
+                  for _ in range(4)] for f in (note(i, 57 + self.v["ton"], SKALEN[self.v["skala"]]) for i in range(15))]
         thud = [modal([190 * q, 430 * q, 1150 * q], [.03, .018, .008], [1, .5, .25], rng, .12, 2.) for q in (.9, 1, 1.1)]
-        bell = modal([1046.5 * q for q in (.5, 1, 1.5, 2, 2.76, 4.1, 5.4)], [1.6, 1.3, .8, .7, .45, .25, .15], [.35, 1, .25, .45, .3, .2, .12], rng, .1)
+        bell = modal([note(0, 84 + self.v["ton"]) * q for q in (.5, 1, 1.5, 2, 2.76, 4.1, 5.4)], [1.6, 1.3, .8, .7, .45, .25, .15], [.35, 1, .25, .45, .3, .2, .12], rng, .1)
         rang = False
         for t, a, b, v, x, y, z in s["ev"]:
             a, b = int(a), int(b)
@@ -376,9 +454,9 @@ def marble_sim_(x0, v0, t0, r, pegs, pr, walls, wt, wtop, xw, yb, yf, dur, dt, f
 MB = dict(n=280, r=.42, pr=.4, s=2.0, rows=13, row=1.75, bins=14, wtop=18.5, wt=.1)
 
 
-def marble_sim(dur=17., e=.3, mu=.22, dt=5e-5, **kw):
-    b = {**MB, **kw}
-    rng = np.random.default_rng(4)
+def marble_sim(v, dur=13.8, e=.3, mu=.22, dt=5e-5):
+    b = {**MB, 'n': v['n']}
+    rng = np.random.default_rng(v['seed'])
     xw = b["bins"] * b["s"] / 2
     pegs = []
     for q in range(b["rows"]):
@@ -386,7 +464,7 @@ def marble_sim(dur=17., e=.3, mu=.22, dt=5e-5, **kw):
         off = 0 if q % 2 == 0 else .5
         for c in range(b["bins"] + 1):
             x = -xw + (c + off) * b["s"]
-            if abs(x) < xw - .2:
+            if abs(x) < xw - v.get('rand', 1.2):             # enger am Rand würden Kugeln klemmen
                 pegs.append((x, z))
     pegs = np.array(pegs)
     walls = np.array([-xw + i * b["s"] for i in range(1, b["bins"])])
@@ -394,9 +472,16 @@ def marble_sim(dur=17., e=.3, mu=.22, dt=5e-5, **kw):
     u = np.linspace(0, 1, n)
     t0 = .15 + 10.8 * (u * .82 + .18 * np.sqrt(u))                          # erst einzelne, dann ein Strom
     top = pegs[:, 1].max() + 6
-    x0 = np.stack([rng.uniform(-.35, .35, n), rng.uniform(-.15, .15, n), np.full(n, top)], 1)
+    mitte = dict(glocke=0 * t0, zwei=np.where(np.arange(n) % 2, 6.2, -6.2), schwenk=8 * np.sin(2 * np.pi * t0 / 3.7))[v['form']]
+    x0 = np.stack([mitte + rng.uniform(-.35, .35, n), rng.uniform(-.15, .15, n), np.full(n, top)], 1)
     v0 = np.stack([rng.normal(0, 2, n), np.zeros(n), np.full(n, -45.)], 1)
     P, ev, worst, en = marble_sim_(x0, v0, t0, b["r"], pegs, b["pr"], walls, b["wt"], b["wtop"], xw, .6, -.6, dur, dt, FPS, e, mu, 200000)
+    if worst > .25 * b['r'] or not np.isfinite(P).all():
+        raise RuntimeError('Kugeln durchdringen sich')
+    if P[-1][:, 2].max() > b['wtop'] - .3:
+        raise RuntimeError(f"Ein Fach läuft über (Höhe {P[-1][:, 2].max():.1f}, Kugeln je Fach {np.bincount(((P[-1][:, 0] + xw) / b['s']).astype(int).clip(0))})")
+    if np.abs(P[-1] - P[-24]).max() > .25:
+        raise RuntimeError('Kugeln liegen am Ende noch nicht')
     return dict(P=P, ev=ev, pegs=pegs, walls=walls, xw=xw, worst=worst, t0=t0, energy=en, top=top)
 
 
@@ -404,9 +489,10 @@ class Murmeln:
     dur = 13.6
     sim = staticmethod(marble_sim)
 
-    def __init__(self, s):
-        self.s, b = s, MB
-        n, m, nw = b["n"], len(s["pegs"]), len(s["walls"])
+    def __init__(self, s, v, pal):
+        self.s, self.v, b = s, v, MB
+        self.anzahl = v["n"]
+        n, m, nw = v["n"], len(s["pegs"]), len(s["walls"])
         sc = self.sc = T.Scene(n + m + nw + 2)
         sc.h[:n] = b["r"]
         sc.mat[:n] = T.GLASS
@@ -414,10 +500,10 @@ class Murmeln:
         cnt = np.bincount(self.bin, minlength=b["bins"])
         pos = (np.cumsum(cnt) - cnt / 2) / n
         for i in range(n):                                   # Farbe = Fach, in dem die Kugel wirklich landet
-            sc.col[i] = lch(12 - 300 * pos[self.bin[i]], .74, .17)
+            sc.col[i] = farbe(pal, pos[self.bin[i]], .74, .17)
         yaxis = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]], np.float32)
         a = slice(n, n + m)
-        sc.kind[a], sc.mat[a], sc.col[a], sc.R[a] = T.CAP, T.METAL, (1., .74, .36), yaxis
+        sc.kind[a], sc.mat[a], sc.col[a], sc.R[a] = T.CAP, T.METAL, pal["metall"], yaxis
         sc.c[a] = np.stack([s["pegs"][:, 0], np.zeros(m), s["pegs"][:, 1]], 1)
         sc.h[a] = (b["pr"], .6, 1)
         a = slice(n + m, n + m + nw)
@@ -430,8 +516,8 @@ class Murmeln:
             sc.kind[i], sc.c[i], sc.h[i] = T.BOX, (sg * (s["xw"] + .3), 0, 30), (.3, .6, 32)
             sc.col[i] = sc.col2[i] = (.30, .17, .09)
         sc.pd[1] = -.6
-        sc.pc[1], sc.pg[1] = (.022, .028, .050), .0
-        sc.pc[0], sc.pg[0] = (.012, .015, .028), .5
+        sc.pc[1], sc.pg[1] = 2 * np.array(pal["boden"]), .0
+        sc.pc[0], sc.pg[0] = pal["boden"], .5
         sc.sun, sc.amb, sc.cell, sc.ao_len = 2.3, .50, 1.1, 2.2
         sc.light[:], sc.light_r = (-38, -70, 105), 9
         self.n = n
@@ -445,16 +531,17 @@ class Murmeln:
         sc.c[:self.n][late] = np.stack([k % 25 - 12., np.full(len(k), 2.5), 5. + 2 * (k // 25)], 1)
         q = ease((t - .5) / 3.6)
         zc = (s["top"] - 11) * (1 - q) + 22.2 * q
-        d = 34 * (1 - q) + 66 * q
+        breit = self.v["form"] != "glocke"                 # dann sind auch die Randfächer voll
+        d = (56 if breit else 34) * (1 - q) + (72 if breit else 66) * q
         e = ease((t - 8.6) / 4)
-        zc, d = zc * (1 - e) + 13.5 * e, d * (1 - e) + 57 * e
+        zc, d = zc * (1 - e) + 13.5 * e, d * (1 - e) + (70 if breit else 57) * e
         sway = 5 * math.sin(t * .35)
         return T.camera((sway, -d, zc + 5), (0, 0, zc), 23.5, W), 1.25
 
     def sound(self, rng):
         s, mx = self.s, Mix(self.dur)
         xw = s["xw"]
-        ting = [[modal([f, f * 2.76, f * 5.4], [.16, .06, .025], [1, .4, .15], rng, .12, .6) for _ in range(3)] for f in (note(i, 69) for i in range(15))]
+        ting = [[modal([f, f * 2.76, f * 5.4], [.16, .06, .025], [1, .4, .15], rng, .12, .6) for _ in range(3)] for f in (note(i, 69 + self.v["ton"], SKALEN[self.v["skala"]]) for i in range(15))]
         glas = [modal([q * 3300, q * 5600, q * 8100, q * 11200], [.016, .011, .007, .004], [1, .7, .45, .25], rng, .2, .5) for q in rng.uniform(.82, 1.25, 24)]
         holz = [modal([q * 620, q * 1480, q * 2700], [.028, .014, .007], [1, .55, .3], rng, .15, 1.) for q in rng.uniform(.9, 1.15, 12)]
         for t, k, v, x, z, i in s["ev"]:
@@ -471,12 +558,13 @@ class Murmeln:
 
 
 # ================================================================ 3 Pendelwelle
-PN = dict(n=13, cycle=20., k0=16, amp=math.radians(32), g=98.1, r=.46, dy=1.2, low=1.0)
+PN = dict(g=98.1, r=.46, low=1.0)
 
 
-def pendulum_sim(dur=20.):
+def pendulum_sim(v):
     from scipy.special import ellipk
-    b = PN
+    b = {**PN, **v, 'amp': math.radians(v['amp'])}
+    dur = b['cycle']
     T_ = b["cycle"] / (b["k0"] + np.arange(b["n"]))
     L = b["g"] * (T_ / (4 * ellipk(math.sin(b["amp"] / 2) ** 2))) ** 2          # exakte Schwingungsdauer, nicht genähert
     sub = 40
@@ -498,24 +586,25 @@ def pendulum_sim(dur=20.):
             for i in np.nonzero((th > 0) & (new <= 0))[0]:
                 ev.append((f / FPS + (s + th[i] / (th[i] - new[i])) * h, i))
             th = new
+    if np.abs(TH[-1] - TH[0]).max() > 1e-6:
+        raise RuntimeError('Die Pendelschleife schließt nicht')
     return dict(TH=TH, L=L, ev=np.array(ev))
 
 
 class Pendel:
-    dur = 20.
     sim = staticmethod(pendulum_sim)
-    loop = True
 
-    def __init__(self, s):
-        self.s, b = s, PN
-        n = self.n = b["n"]
+    def __init__(self, s, v, pal):
+        self.s, self.v, b = s, v, PN
+        self.dur = float(v["cycle"])
+        n = self.n = self.anzahl = v["n"]
         sc = self.sc = T.Scene(3 * n + 4)
-        self.y = np.arange(n) * b["dy"]
+        self.y = np.arange(n) * 14.4 / (n - 1)
         self.top = b["low"] + s["L"][0]
         sc.h[:n] = b["r"]
         sc.mat[:n] = T.METAL
         for i in range(n):
-            sc.col[i] = lch(8 - 285 * i / (n - 1), .70, .17)
+            sc.col[i] = farbe(pal, i / (n - 1), .70, .17)
         a = slice(n, 3 * n)
         sc.kind[a], sc.h[a], sc.col[a] = T.CAP, (.018, 1, 1), (.75, .75, .78)
         y1 = self.y[-1]
@@ -525,8 +614,8 @@ class Pendel:
             i = 3 * n + j
             sc.kind[i], sc.c[i], sc.h[i] = T.BOX, c, h
             sc.col[i] = sc.col2[i] = (.17, .09, .045)
-        sc.pc[0], sc.pg[0], sc.pg[2] = (.011, .014, .028), .36, 40.
-        sc.pc[2] = (.005, .006, .012)
+        sc.pc[0], sc.pg[0], sc.pg[2] = pal["boden"], .36, 40.
+        sc.pc[2] = np.array(pal["boden"]) * .45
         sc.sun, sc.amb, sc.cell, sc.ao_len = 1.9, .42, 1.4, 2.5
         sc.light[:], sc.light_r = (-16, -22, 34), 4.
         self.hit = np.full((int(self.dur * FPS) + 1, n), 0.)
@@ -562,7 +651,7 @@ class Pendel:
         n = self.n
         bars = []
         for i in range(n):
-            f = note(i, 62)
+            f = note(i, 62 + self.v["ton"], SKALEN[self.v["skala"]])
             bars.append(modal([f, f * 2.0, f * 3.0, f * 5.4, f * 8.9], [.75 - .025 * i, .35, .18, .07, .03], [1, .22, .10, .14, .05], rng, .05, 1.5))
         for t, i in self.s["ev"]:
             i = int(i)
@@ -573,16 +662,17 @@ class Pendel:
 SCENES = dict(domino=Domino, murmeln=Murmeln, pendel=Pendel)
 
 
-def load(kind, cache=None):
+def bauen(kind, farbwelt, v):
+    """Simulieren, prüfen und die Szene aufbauen; RuntimeError, wenn die Physik nichts Brauchbares liefert."""
     c = SCENES[kind]
-    p = Path(cache) / f"{kind}.npz" if cache else None
-    if p and p.exists():
-        d = {k: (v if v.ndim else v.item()) for k, v in np.load(p).items()}
-    else:
-        d = c.sim(c.dur)
-        if p:
-            np.savez(p, **d)
-    return c(d)
+    return c(c.sim(v), v, FARBEN[farbwelt])
+
+
+def video(sc, out, seed=1):
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "v.mp4"
+        frames(sc, 0, round(sc.dur * FPS), p)
+        join(sc, [p], out, seed)
 
 
 def still(sc, t, out):
@@ -617,15 +707,3 @@ def join(sc, parts, out, seed=1):
                         "-vf", "scale=1080:1920:flags=lanczos", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-maxrate", "24M", "-bufsize", "48M", "-pix_fmt", "yuv420p",
                         "-af", "loudnorm=I=-15:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
                         "-movflags", "+faststart", "-t", str(sc.dur), str(out)], check=True)
-
-
-if __name__ == "__main__":
-    kind, out = sys.argv[1:3]
-    sc = load(kind)
-    if "--bild" in sys.argv:
-        still(sc, float(sys.argv[4]), sys.argv[5])
-    else:
-        with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / "v.mp4"
-            frames(sc, 0, int(sc.dur * FPS), p)
-            join(sc, [p], out)

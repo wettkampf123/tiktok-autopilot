@@ -1,7 +1,7 @@
 # TikTok-Autopilot
 
-Erzeugt jeden Tag drei Simulations-Videos (Ring, Murmelrennen, Gebietskampf) mit deutschem Kommentar,
-prüft sie und plant sie über Buffer auf TikTok ein. Ablauf: `.github/workflows/autopilot.yml`.
+Erzeugt jeden Tag drei ruhige 3D-Videos ohne Sprache (Domino, Murmelbrett, Pendelwelle) mit echter Physik und
+Klang aus den berechneten Aufprallen, prüft sie und plant sie über Buffer auf TikTok ein. Ablauf: `.github/workflows/autopilot.yml`.
 
 ## Einmalige Einrichtung
 
@@ -18,9 +18,10 @@ Der Schlüssel gehört nur in das Secret, nie in eine Datei oder einen Chat.
 ## Was läuft automatisch
 
 - Fehlende Termine der nächsten 34 Stunden werden gefüllt (12:15, 17:45, 20:30 Uhr, änderbar in `config.json`).
-- Jedes Video wird geprüft: Format, Länge über einer Minute, Ton, Lautstärke, Standbild, Schwarzbild.
+- Jedes Video wird geprüft: Format, Länge, Ton, Lautstärke, Standbild, Schwarzbild.
 - Doppelposts werden über die Folgennummer verhindert, Fehler beim nächsten Lauf nachgeholt.
-- Formate und Themen mit mehr Aufrufen kommen häufiger dran.
+- Form, Farbwelt, Tonart und Ablauf wechseln von Folge zu Folge; unsaubere Simulationen werden verworfen.
+- Szenen und Farbwelten mit mehr Aufrufen kommen häufiger dran.
 - Schlägt etwas fehl, wird der Lauf rot und GitHub schickt eine E-Mail.
 
 Pause: Actions → TikTok-Autopilot → „Disable workflow“.
@@ -28,12 +29,19 @@ Pause: Actions → TikTok-Autopilot → „Disable workflow“.
 ## Befehle
 
     scripts/setup.sh                                  # einrichten
-    python -m autopilot demo rennen laender 5         # Testvideo ohne Zugangsdaten
+    python -m autopilot demo domino ozean 7           # Testvideo ohne Zugangsdaten
     python -m pytest -q                               # Tests
+
+## Format wechseln
+
+`"format"` in `config.json`: `ruhig` (Domino, Murmeln, Pendel, 8 bis 24 Sekunden, englische Texte) oder `kampf`
+(die früheren deutschen Folgen mit Kommentar, über eine Minute). Noch nicht erschienene Beiträge des anderen Formats
+werden beim nächsten Lauf ersetzt, erschienene bleiben unberührt.
 
 ## Hinweise
 
-- Beiträge werden als KI-generiert gekennzeichnet, weil die Stimme synthetisch ist (`ki_kennzeichnung`).
-- Aus mehreren berechneten Läufen wird der spannendste gewählt, und beim Rennen haben Zurückliegende etwas Windschatten.
+- Beiträge tragen das KI-Kennzeichen (`ki_kennzeichnung`).
+- Murmeln: Die Farbe jeder Kugel richtet sich nach dem Fach, in dem sie laut Simulation landet; der Weg ist unverändert.
+- Nur Format `kampf`: Aus mehreren berechneten Läufen wird der spannendste gewählt, und beim Rennen haben Zurückliegende etwas Windschatten.
   Nicht als „reiner Zufall“ bewerben und keine Wetten oder Gewinnspiele daran knüpfen.
-- Stimme: Thorsten-Voice (CC0). Schriften: Inter und Noto Color Emoji (SIL OFL). Musik und Geräusche werden selbst erzeugt.
+- Stimme (nur `kampf`): Thorsten-Voice (CC0). Schriften: Inter und Noto Color Emoji (SIL OFL). Musik und Geräusche werden selbst erzeugt.

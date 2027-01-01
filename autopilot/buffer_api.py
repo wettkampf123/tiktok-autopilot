@@ -108,7 +108,7 @@ class Buffer:
         """Schutz vor Doppelposts: ist diese Folge schon eingeplant oder gesendet?"""
         for status in ("scheduled", "sent"):
             for p in self.posts(channel, status, "id text"):
-                if re.search(rf"\bFolge {nr}\b", p.get("text") or ""):
+                if re.search(rf"\b(?:Folge|No\.) {nr}\b", p.get("text") or ""):
                     return p["id"]
         return None
 
@@ -121,6 +121,24 @@ class Buffer:
         if not (res or {}).get("post"):
             raise BufferError(f"Buffer hat den Beitrag abgelehnt: {(res or {}).get('message', res)}")
         return res["post"]["id"]
+
+    def delete(self, channel, pid):
+        """Löscht einen noch nicht erschienenen Beitrag und prüft, dass er wirklich weg ist."""
+        q = """query { __type(name: "Mutation") { fields { name args { name type { name kind ofType { name kind } } } type { name kind ofType { name kind } } } } }"""
+        felder = {f["name"]: f for f in (self.call(q).get("__type") or {}).get("fields") or []}
+        if "deletePost" not in felder:
+            raise BufferError("Buffer bietet kein Löschen über die API an")
+        a = felder["deletePost"]["args"][0]
+        typ = a["type"]["name"] or a["type"]["ofType"]["name"]
+        wert = {"id": pid} if typ.endswith("Input") else pid
+        if pid not in [p["id"] for p in self.posts(channel, "scheduled", "id")]:
+            raise BufferError("Beitrag ist nicht mehr in der Warteschlange")
+        try:
+            erg = self.call(f"mutation Del($x: {typ}!) {{ deletePost({a['name']}: $x) {{ __typename ... on MutationError {{ message }} }} }}", {"x": wert}, mutation=True)["deletePost"]
+        except Unklar as e:                # die Warteschlange zeigt gleich, was wirklich gilt
+            erg = str(e)
+        if pid in [p["id"] for p in self.posts(channel, "scheduled", "id")]:
+            raise BufferError(f"Löschen abgelehnt: {erg.get('message', erg) if isinstance(erg, dict) else erg}")
 
     def post_status(self, pid):
         return self.call("query Post($input: PostInput!) { post(input: $input) { id status sentAt error { message } } }",

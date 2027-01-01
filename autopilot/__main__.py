@@ -55,8 +55,9 @@ def auswerten():
 def rendern():
     st, t0 = core.load(), core.now()
     ready = sum(f["status"] == "fertig" for f in st["folgen"])
-    need = max(0, len(core.free_slots(st, t0)) - ready)
-    print(f"{need} neue Folge(n) nötig, {ready} noch nicht eingeplant.")
+    alt = len(core.veraltet(st, t0))
+    need = min(max(0, len(core.free_slots(st, t0)) + alt - ready), core.CONFIG["max_pro_lauf"])
+    print(f"{need} neue Folge(n) nötig, {ready} noch nicht eingeplant, {alt} im alten Format zu ersetzen.")
     for _ in range(need):
         t = clock.time()
         f = core.new_episode(st, t0)
@@ -83,7 +84,14 @@ def seite():
                 p.write_bytes(r.content)
         if not p.exists():
             print(f"Folge {f['nr']} wird aus dem Startwert neu erzeugt")
-            core.render_episode(st, f)
+            try:
+                core.render_episode(st, f)
+            except RuntimeError as e:
+                if f["status"] == "fertig":           # noch nirgends eingeplant: einfach durch eine andere ersetzen
+                    f["status"] = "verworfen"
+                print(f"::warning::Folge {f['nr']} nicht wiederherstellbar: {e}")
+                core.save(st)
+                continue
         shutil.copy(p, site / p.name)
     print("Bereitgestellt:", ", ".join(sorted(x.name for x in site.glob("*.mp4"))) or "nichts")
 
@@ -100,6 +108,19 @@ def wait_online(url, size, tries=20, pause=15):
     raise RuntimeError(f"Video nicht öffentlich abrufbar: {url}")
 
 
+def ersetzen(b, ch, st, n):
+    """Nimmt höchstens n eigene, noch nicht erschienene Beiträge des alten Formats aus der Warteschlange."""
+    for f in core.veraltet(st, core.now())[:n]:
+        try:
+            b.delete(ch, f["post"])
+        except BufferError as e:
+            print(f"::warning::Folge {f['nr']} (altes Format) bleibt eingeplant: {e}")
+            continue
+        f.update(status="ersetzt", slot=None, alter_slot=f["slot"])
+        core.save(st)
+        print(f"Folge {f['nr']} (altes Format) aus der Warteschlange genommen")
+
+
 def posten():
     base = os.environ["MEDIA_BASE_URL"].rstrip("/")
     st = core.load()
@@ -108,11 +129,13 @@ def posten():
         return print("Nichts zu posten.")
     b, ch, _ = connect()
     for f in todo:
+        wait_online(f"{base}/{core.path(f).name}", core.path(f).stat().st_size)
+    ersetzen(b, ch, st, len(todo) - len(core.free_slots(st, core.now())))
+    for f in todo:
         free = core.free_slots(st, core.now())
         if not free:
             break
         url = f"{base}/{core.path(f).name}"
-        wait_online(url, core.path(f).stat().st_size)
         slot = free[0]
         pid = b.find_episode(ch, f["nr"])
         if pid:

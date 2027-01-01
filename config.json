@@ -1,4 +1,5 @@
 {
+  "format": "ruhig",
   "zeitzone": "Europe/Berlin",
   "slots": [
     "12:15",
@@ -9,5 +10,6 @@
   "max_warteschlange": 8,
   "ki_kennzeichnung": true,
   "ziel_euro_pro_monat": 2000,
-  "rpm_euro_annahme": 0.4
+  "rpm_euro_annahme": 0.4,
+  "max_pro_lauf": 5
 }

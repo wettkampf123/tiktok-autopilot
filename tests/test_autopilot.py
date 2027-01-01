@@ -1,6 +1,7 @@
 """Kompletter Ablauf gegen einen nachgebauten Buffer-Server."""
 import json
 import random
+import re
 import shutil
 import threading
 from datetime import datetime, timedelta, timezone
@@ -12,6 +13,7 @@ import pytest
 from autopilot import __main__ as cli
 from autopilot import audio, core, sim
 from autopilot.buffer_api import Buffer, BufferError
+from autopilot.katalog import FARBEN, SZENEN
 from autopilot.themes import MODES, THEMES
 
 T0 = datetime(2026, 12, 30, 4, 17, tzinfo=timezone.utc)
@@ -21,12 +23,22 @@ class Fake:
     """Merkt sich Beiträge; `fault` löst beim nächsten createPost eine Störung aus."""
     def __init__(self):
         self.posts, self.fault, self.creates, self.key = [], None, 0, "geheim"
+        self.can_delete, self.n = True, 0
         self.services = ["instagram", "tiktok"]
 
     def answer(self, h, body):
         q, v = body["query"], body["variables"]
         if h.headers["Authorization"] != f"Bearer {self.key}":
             return 401, {"errors": [{"message": "Access token is not valid"}]}
+        if '"Mutation"' in q:
+            arg = {"name": "input", "type": {"name": None, "kind": "NON_NULL", "ofType": {"name": "DeletePostInput", "kind": "INPUT_OBJECT"}}}
+            return 200, {"data": {"__type": {"fields": [{"name": "deletePost", "args": [arg], "type": {}}] if self.can_delete else []}}}
+        if "deletePost(" in q:
+            fault, self.fault = self.fault, None
+            if fault == "löschen abgelehnt":
+                return 200, {"data": {"deletePost": {"__typename": "X", "message": "nein"}}}
+            self.posts = [p for p in self.posts if p["id"] != v["x"]["id"]]
+            return (500, {}) if fault == "500 nach löschen" else (200, {"data": {"deletePost": {"__typename": "DeletePostSuccess"}}})
         if "__type(" in q:
             f = lambda *n: {"inputFields": [{"name": x} for x in n]}
             return 200, {"data": {"a": f("channelId", "text", "schedulingType", "mode", "dueAt", "assets", "metadata", "needsApproval"),
@@ -44,7 +56,8 @@ class Fake:
                 return 200, {"data": {"createPost": {"__typename": "LimitReachedError", "message": "Limit erreicht"}}}
             if fault == "500 ohne Beitrag":
                 return 500, {}
-            p = dict(id=f"p{len(self.posts)}", status="scheduled", **i)
+            p = dict(id=f"p{self.n}", status="scheduled", **i)
+            self.n += 1
             self.posts.append(p)
             if fault == "500 mit Beitrag":
                 return 500, {}
@@ -98,7 +111,11 @@ def world(tmp_path, monkeypatch):
     fake.rendered = []
 
     def quick(state, f):       # echtes Rendern prüft der Demo-Lauf
-        f["ranking"] = random.Random(f["seed"]).sample(range(len(THEMES[f["thema"]]["teams"])), len(THEMES[f["thema"]]["teams"]))
+        if f["modus"] in SZENEN:
+            assert f["thema"] in FARBEN
+            f["anzahl"] = 280
+        else:
+            f["ranking"] = random.Random(f["seed"]).sample(range(len(THEMES[f["thema"]]["teams"])), len(THEMES[f["thema"]]["teams"]))
         core.VIDEOS.mkdir(exist_ok=True)
         core.path(f).write_bytes(b"v" * (1000 + f["nr"]))
         fake.rendered.append(f["nr"])
@@ -122,12 +139,23 @@ def day():
     cli.pruefen(); cli.auswerten(); cli.rendern(); bereitstellen(); cli.posten(); cli.bericht()
 
 
-def test_ablauf_ueber_mehrere_tage(world):
+@pytest.fixture(params=["ruhig", "kampf"])
+def format(request, monkeypatch):
+    monkeypatch.setitem(core.CONFIG, "format", request.param)
+    return request.param
+
+
+def nummer(p):
+    return re.search(r"\b(?:Folge|No\.) (\d+)\b", p["text"])[1]
+
+
+def test_ablauf_ueber_mehrere_tage(world, format):
+    gut, gut_text, schwach = ("rennen", "Murmelrennen", "ring") if format == "kampf" else ("murmeln", "marbles No.", "pendel")
     for d in range(12):
         world.clock = T0 + timedelta(days=d)
         for p in world.posts:
             if p["dueAt"] < world.clock.strftime("%Y-%m-%dT%H:%M:%S"):
-                p["status"], p["views"] = "sent", 5000 if "Murmelrennen" in p["text"] else 500
+                p["status"], p["views"] = "sent", 5000 if gut_text in p["text"] else 500
         for f in core.VIDEOS.glob("*") if core.VIDEOS.exists() else []:
             f.unlink()                       # jeder Lauf startet auf einem leeren Rechner
         day()
@@ -135,22 +163,22 @@ def test_ablauf_ueber_mehrere_tage(world):
     st = core.load()
     due = [p["dueAt"] for p in world.posts]
     assert len(due) == len(set(due)) == 12 * 3 + 1 and due == sorted(due)
-    assert len({p["text"].split("Folge ")[1].split(" ")[0] for p in world.posts}) == len(world.posts)
+    assert len({nummer(p) for p in world.posts}) == len(world.posts)
     assert len(world.rendered) == len(set(world.rendered)) == len(world.posts)
     p = world.posts[0]
     assert p["channelId"] == "c1" and p["mode"] == "customScheduled" and p["schedulingType"] == "automatic"
     assert p["metadata"] == {"tiktok": {"isAiGenerated": True}} and p["saveToDraft"] is False
     assert p["dueAt"] == "2026-12-30T11:15:00.000Z"          # 12:15 Uhr Berlin
     # Gelernt: Rennen läuft besser und wird häufiger gewählt
-    w = core.weights(st, "modus", list(MODES), world.clock)
-    assert w["rennen"] > 2 * w["ring"]
+    w = core.weights(st, "modus", list(core.formate()[0]), world.clock)
+    assert w[gut] > 2 * w[schwach]
     assert all(a["modus"] != b["modus"] for a, b in zip(st["folgen"], st["folgen"][1:]))
 
 
-def test_abbruch_nach_anlage_erzeugt_keinen_doppelpost(world):
+def test_abbruch_nach_anlage_erzeugt_keinen_doppelpost(world, format):
     world.fault = "500 mit Beitrag"
     day()
-    nr = [p["text"].split("Folge ")[1].split(" ")[0] for p in world.posts]
+    nr = [nummer(p) for p in world.posts]
     assert len(nr) == len(set(nr)) == len(core.load()["folgen"])
 
 
@@ -201,6 +229,33 @@ def test_drei_fehlschlaege_schlagen_alarm(world):
         cli.auswerten()
 
 
+@pytest.mark.parametrize("fault", [None, "500 nach löschen", "löschen abgelehnt", "kein löschen", "ein video zu wenig"])
+def test_umstellung_ersetzt_nur_kuenftige_alte_beitraege(world, monkeypatch, fault):
+    monkeypatch.setitem(core.CONFIG, "format", "kampf")
+    day()
+    alt = list(world.posts)
+    world.clock = T0 + timedelta(hours=8)                    # der erste Beitrag ist erschienen
+    alt[0]["status"] = "sent"
+    monkeypatch.setitem(core.CONFIG, "format", "ruhig")
+    world.fault, world.can_delete = fault, fault != "kein löschen"
+    if fault == "ein video zu wenig":
+        monkeypatch.setitem(core.CONFIG, "max_pro_lauf", 2)
+    day()
+    deutsch = [p for p in world.posts if "Folge" in p["text"]]
+    due = [p["dueAt"] for p in world.posts]
+    assert len(due) == len(set(due)) and alt[0] in world.posts       # Erschienenes bleibt, kein Termin doppelt
+    offen = len(alt) - 1
+    assert len(deutsch) == 1 + {"kein löschen": offen, "löschen abgelehnt": 1, "ein video zu wenig": offen - 2 + 1}.get(fault, 0) or fault == "ein video zu wenig"
+    world.fault, world.can_delete = None, True
+    monkeypatch.setitem(core.CONFIG, "max_pro_lauf", 5)
+    day()
+    assert [p for p in world.posts if "Folge" in p["text"]] == [alt[0]]
+    due = [p["dueAt"] for p in world.posts]
+    assert len(due) == len(set(due)) and set(p["dueAt"] for p in alt) <= set(due)           # keine Lücke
+    st = core.load()
+    assert [f["modus"] for f in st["folgen"] if f.get("original")] == list(SZENEN)
+
+
 def test_sommerzeit():
     s = core.slots(datetime(2027, 3, 27, 20, 0, tzinfo=timezone.utc))
     assert [x.strftime("%d %H:%M") for x in s] == ["28 10:15", "28 15:45", "28 18:30"]
@@ -233,3 +288,41 @@ def test_simulation(mode, n):
     plan = audio.commentary(a, th, MODES[mode], 1, random.Random(1))
     gaps = [y[0] - x[0] for x, y in zip(plan, plan[1:])]
     assert max(gaps) < 11 and any("Kommentare" in p[1] for p in plan)
+
+
+def test_ruhige_texte():
+    for m, sz in SZENEN.items():
+        for nr in range(1, 40):
+            c = core.caption(dict(nr=nr, modus=m, thema="ozean", anzahl=280))
+            assert f"No. {nr} " in c and "{" not in c and len(c) < 300 and not re.search("[äöüß]|Folge", c)
+
+
+def test_ruhige_varianten():
+    import numpy as np
+    from autopilot import satisfy
+    formen = set()
+    for seed in range(60):
+        for m in SZENEN:
+            v = satisfy.variante(m, seed)
+            assert v == satisfy.variante(m, seed)
+            formen.add((m, v.get("form")))
+            if m == "domino":
+                p = satisfy.domino_bahn(v)
+                d = np.linalg.norm(p[:, None] - p[None], axis=2)
+                i, j = np.indices(d.shape)
+                assert 130 < len(p) < 420 and d[abs(i - j) == 1].min() > 1.6 and d[abs(i - j) > 6].min() > 2.6, v
+    assert len(formen) == 8
+
+
+@pytest.mark.parametrize("m", ["pendel", "murmeln"])
+def test_ruhige_physik(m):
+    import numpy as np
+    from autopilot import satisfy
+    sc = satisfy.bauen(m, "ozean", satisfy.ORIGINAL[m])
+    y = sc.sound(np.random.default_rng(1))
+    assert len(y) == round(sc.dur * satisfy.SR) and .2 < abs(y).max() < .95
+    if m == "pendel":                          # nahtlos in Bewegung und Ton
+        assert abs(y[0] - y[-1]).max() < .05
+    else:                                      # nach dem letzten Einwurf kommt keine Energie dazu
+        e = sc.s["energy"][int(sc.s["t0"].max() * 60) + 2:]
+        assert np.diff(e).max() < 1e-3 * e[0] * 1e-3

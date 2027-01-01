@@ -6,4 +6,7 @@ sherpa-onnx==1.13.8
 skia-python==144.1
 soundfile==0.14.0
 tzdata
+numba==0.68.1
+mujoco==4.2.0
+scipy==1.18.1
 pytest==9.1.1
