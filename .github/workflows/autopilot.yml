@@ -24,6 +24,8 @@ jobs:
       PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}   # neuester Stand beim Start; sonst arbeitet ein wartender Lauf mit veralteter state.json
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
