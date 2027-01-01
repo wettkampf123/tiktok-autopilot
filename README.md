@@ -1,7 +1,7 @@
 # TikTok-Autopilot
 
-Erzeugt jeden Tag drei ruhige 3D-Videos ohne Sprache (Domino, Murmelbrett, Pendelwelle) mit echter Physik und
-Klang aus den berechneten Aufprallen, prüft sie und plant sie über Buffer auf TikTok ein. Ablauf: `.github/workflows/autopilot.yml`.
+Erzeugt jeden Tag drei Videos ohne Sprache, meist Kugelschwärme (Presse, Klinge, Ringe, Abprall, Flucht, Glas), dazwischen ruhige
+3D-Szenen (Domino, Murmelbrett, Pendelwelle). Physik und Klang sind berechnet. Die Automatik prüft sie und plant sie über Buffer auf TikTok ein. Ablauf: `.github/workflows/autopilot.yml`.
 
 ## Einmalige Einrichtung
 
@@ -20,7 +20,8 @@ Der Schlüssel gehört nur in das Secret, nie in eine Datei oder einen Chat.
 - Fehlende Termine der nächsten 34 Stunden werden gefüllt (12:15, 17:45, 20:30 Uhr, änderbar in `config.json`).
 - Jedes Video wird geprüft: Format, Länge, Ton, Lautstärke, Standbild, Schwarzbild.
 - Doppelposts werden über die Folgennummer verhindert, Fehler beim nächsten Lauf nachgeholt.
-- Form, Farbwelt, Tonart und Ablauf wechseln von Folge zu Folge; unsaubere Simulationen werden verworfen.
+- Mischung: Jede Szene kommt frühestens nach vier anderen wieder, nach einer 3D-Szene folgen mindestens zwei Kugelschwärme
+  (`ANTEIL` in `autopilot/katalog.py`). Form, Farbwelt, Klang und Ablauf wechseln ebenfalls; unsaubere Simulationen werden verworfen.
 - Szenen und Farbwelten mit mehr Aufrufen kommen häufiger dran.
 - Schlägt etwas fehl, wird der Lauf rot und GitHub schickt eine E-Mail.
 
@@ -30,11 +31,12 @@ Pause: Actions → TikTok-Autopilot → „Disable workflow“.
 
     scripts/setup.sh                                  # einrichten
     python -m autopilot demo domino ozean 7           # Testvideo ohne Zugangsdaten
+    python -m autopilot demo glas regenbogen 15       # Kugelschwarm
     python -m pytest -q                               # Tests
 
 ## Format wechseln
 
-`"format"` in `config.json`: `ruhig` (Domino, Murmeln, Pendel, 8 bis 24 Sekunden, englische Texte) oder `kampf`
+`"format"` in `config.json`: `ruhig` (alle neun Szenen ohne Sprache, 8 bis 24 Sekunden, englische Texte) oder `kampf`
 (die früheren deutschen Folgen mit Kommentar, über eine Minute). Noch nicht erschienene Beiträge des anderen Formats
 werden beim nächsten Lauf ersetzt, erschienene bleiben unberührt.
 

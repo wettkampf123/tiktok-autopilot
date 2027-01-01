@@ -13,7 +13,7 @@ import pytest
 from autopilot import __main__ as cli
 from autopilot import audio, core, sim
 from autopilot.buffer_api import Buffer, BufferError
-from autopilot.katalog import FARBEN, SZENEN
+from autopilot.katalog import FARBEN, RUHIG, SZENEN
 from autopilot.themes import MODES, THEMES
 
 T0 = datetime(2026, 12, 30, 4, 17, tzinfo=timezone.utc)
@@ -150,7 +150,7 @@ def nummer(p):
 
 
 def test_ablauf_ueber_mehrere_tage(world, format):
-    gut, gut_text, schwach = ("rennen", "Murmelrennen", "ring") if format == "kampf" else ("murmeln", "marbles No.", "pendel")
+    gut, gut_text, schwach = ("rennen", "Murmelrennen", "ring") if format == "kampf" else ("ringe", "break the rings No.", "glas")
     for d in range(12):
         world.clock = T0 + timedelta(days=d)
         for p in world.posts:
@@ -172,6 +172,10 @@ def test_ablauf_ueber_mehrere_tage(world, format):
     # Gelernt: Rennen läuft besser und wird häufiger gewählt
     w = core.weights(st, "modus", list(core.formate()[0]), world.clock)
     assert w[gut] > 2 * w[schwach]
+    if format == "ruhig":                                    # Mischung: nie zwei 3D-Szenen in drei Folgen, keine Szene zweimal in fünf
+        m = [f["modus"] for f in st["folgen"]][3:]
+        assert all(sum(x in RUHIG for x in m[i:i + 3]) <= 1 for i in range(len(m) - 2))
+        assert all(len(set(m[i:i + 5])) == 5 for i in range(len(m) - 4)) and len(set(m)) == len(SZENEN)
     assert all(a["modus"] != b["modus"] for a, b in zip(st["folgen"], st["folgen"][1:]))
 
 
@@ -253,7 +257,7 @@ def test_umstellung_ersetzt_nur_kuenftige_alte_beitraege(world, monkeypatch, fau
     due = [p["dueAt"] for p in world.posts]
     assert len(due) == len(set(due)) and set(p["dueAt"] for p in alt) <= set(due)           # keine Lücke
     st = core.load()
-    assert [f["modus"] for f in st["folgen"] if f.get("original")] == list(SZENEN)
+    assert [f["modus"] for f in st["folgen"] if f.get("original")] == list(RUHIG)
 
 
 def test_sommerzeit():
@@ -302,7 +306,7 @@ def test_ruhige_varianten():
     from autopilot import satisfy
     formen = set()
     for seed in range(60):
-        for m in SZENEN:
+        for m in RUHIG:
             v = satisfy.variante(m, seed)
             assert v == satisfy.variante(m, seed)
             formen.add((m, v.get("form")))
@@ -326,3 +330,54 @@ def test_ruhige_physik(m):
     else:                                      # nach dem letzten Einwurf kommt keine Energie dazu
         e = sc.s["energy"][int(sc.s["t0"].max() * 60) + 2:]
         assert np.diff(e).max() < 1e-3 * e[0] * 1e-3
+
+
+def test_schwarm_varianten():
+    from autopilot import schwarm
+    assert set(schwarm.SCENES) == set(SZENEN) - set(RUHIG)
+    for m in schwarm.SCENES:
+        v = [schwarm.variante(m, seed) for seed in range(40)]
+        assert v == [schwarm.variante(m, seed) for seed in range(40)]
+        assert len({(x["klang"], x["schluss"], x["ecken"], x.get("m"), x.get("form")) for x in v}) > 6
+
+
+def test_schwarm_stoesse_erhalten_impuls_und_energie():
+    """Ohne Wand und Schwerkraft: Teilen und elastische Stöße ändern den Gesamtimpuls nicht."""
+    import numpy as np
+    from autopilot import schwarm
+    rng = np.random.default_rng(3)
+    w = schwarm.Welt(rng, 400, 9e5)
+    w.ziel = lambda w: np.full(w.n, 8., np.float32)
+    k = 300
+    w.neu_kugel(540 + rng.normal(0, 120, k), 950 + rng.normal(0, 120, k), rng.normal(0, 200, k), rng.normal(0, 200, k), 0, 8.)
+    for _ in range(40):                                       # Startüberlappungen auflösen
+        w.weiter((540, 950, 0, 0, 0, 0, 0), e=1., druck=0.)
+    p = lambda: np.array([w.vx[:w.n].sum(dtype=float), w.vy[:w.n].sum(dtype=float)])
+    e = lambda: float((w.vx[:w.n].astype(float) ** 2 + w.vy[:w.n].astype(float) ** 2).sum())
+    p0, e0 = p(), e()
+    for _ in range(60):
+        w.weiter((540, 950, 0, 0, 0, 0, 0), e=1., druck=0.)
+    assert abs(p() - p0).max() < 1e-3 * np.sqrt(e0 * k) and abs(e() / e0 - 1) < 1e-3
+    f0, q0 = float((w.r[:w.n] ** 2).sum()), np.array([(w.vx[:w.n] * w.r[:w.n] ** 2).sum(), (w.vy[:w.n] * w.r[:w.n] ** 2).sum()])
+    w.teilen(np.arange(10), 5, 1, 100)
+    assert w.n == k + 40 and abs((w.r[:w.n] ** 2).sum() / f0 - 1) < 1e-4
+    assert abs(np.array([(w.vx[:w.n] * w.r[:w.n] ** 2).sum(), (w.vy[:w.n] * w.r[:w.n] ** 2).sum()]) - q0).max() < 1e-3 * np.sqrt(e0 * k) * 64
+
+
+@pytest.mark.parametrize("m", ["ringe", "abprall", "flucht", "glas"])
+def test_schwarm_ablauf(m):
+    """Zähler stimmt, alles bleibt im Rahmen, Länge passt, Ton ist da."""
+    import numpy as np
+    from autopilot import schwarm
+    v = schwarm.variante(m, 1)
+    l = schwarm.Lauf(m, "ozean", v, 1, False)
+    z = list(l.g)
+    assert 8 <= len(z) / 60 <= 20 and z[0] == 1 and z[-1] > 400
+    if m == "ringe":
+        assert z[-1] == v["m"] ** v["ringe"]
+    if m == "glas":
+        assert z[-1] == np.prod(v["mult"]) * v["lagen"]
+    if m in ("ringe", "abprall"):
+        assert all(b >= a for a, b in zip(z, z[1:]))
+    y = l.ton.mischen(len(z) / 60, np.random.default_rng(1))
+    assert len(y) == round(len(z) / 60 * 48000) and .2 < abs(y).max() < .95

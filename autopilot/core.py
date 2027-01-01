@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 import soundfile
 
 from . import audio, render, sim
-from .katalog import FARBEN, SZENEN
+from .katalog import ANTEIL, FARBEN, RUHIG, SZENEN
 from .themes import MODES, PUNKTE, THEMES
 
 ROOT = Path(__file__).parent.parent
@@ -83,7 +83,11 @@ def choose(state, nr, t0):
     rng = random.Random(f"wahl-{nr}")
     last = state["folgen"][-2:]
     modi, themen = formate()
-    m = {k: v for k, v in weights(state, "modus", list(modi), t0).items() if not last or k != last[-1]["modus"]}
+    # Abwechslung: eine Szene kommt frühestens nach vier anderen wieder (bei den drei alten Formaten nach einer)
+    pause = [f["modus"] for f in state["folgen"] if f["status"] != "ersetzt"][-(4 if len(modi) > 5 else 1):]
+    if set(pause[-2:]) & set(RUHIG):           # nach einer 3D-Szene kommen mindestens zwei Kugelschwärme
+        pause += RUHIG
+    m = {k: v * ANTEIL.get(k, 1) for k, v in weights(state, "modus", list(modi), t0).items() if k not in pause}
     t = {k: v for k, v in weights(state, "thema", list(themen), t0).items() if k not in [f["thema"] for f in last]}
     pick = lambda d: rng.choices(list(d), list(d.values()))[0]
     return pick(m), pick(t)
@@ -104,8 +108,9 @@ def table(state, thema, ranking, before):
 def caption(f):
     if f["modus"] in SZENEN:
         sz = SZENEN[f["modus"]]
-        zeile = sz["zeilen"][(f["nr"] // len(SZENEN)) % len(sz["zeilen"])].format(n=f["anzahl"])
-        return f"{zeile}\n{sz['titel']} No. {f['nr']} · 3D simulation\n\n#satisfying #oddlysatisfying #asmr {sz['tags']}"
+        zeile = random.Random(f"text-{f['nr']}").choice(sz["zeilen"]).format(n=f["anzahl"])
+        art = "3D simulation" if f["modus"] in RUHIG else "physics simulation"
+        return f"{zeile}\n{sz['titel']} No. {f['nr']} · {art}\n\n#satisfying #oddlysatisfying #asmr {sz['tags']}"
     th, mo = THEMES[f["thema"]], MODES[f["modus"]]
     rng = random.Random(f"text-{f['nr']}")
     frage = th["frage"].format(verb=mo["verb"])
@@ -124,13 +129,17 @@ def path(f):
 
 
 def render_ruhig(f):
-    from . import satisfy                      # erst hier: lädt Numba und MuJoCo
-    v = satisfy.ORIGINAL[f["modus"]] if f.get("original") else satisfy.variante(f["modus"], f["seed"])
-    sc = satisfy.bauen(f["modus"], f["thema"], v)
-    f["anzahl"] = int(sc.anzahl)
     VIDEOS.mkdir(exist_ok=True)
     out, tmp = path(f), path(f).with_suffix(".tmp.mp4")
-    satisfy.video(sc, tmp, f["seed"])
+    if f["modus"] in RUHIG:
+        from . import satisfy                  # erst hier: lädt Numba und MuJoCo
+        v = satisfy.ORIGINAL[f["modus"]] if f.get("original") else satisfy.variante(f["modus"], f["seed"])
+        sc = satisfy.bauen(f["modus"], f["thema"], v)
+        f["anzahl"] = int(sc.anzahl)
+        satisfy.video(sc, tmp, f["seed"])
+    else:
+        from . import schwarm
+        f["anzahl"] = int(schwarm.video(f["modus"], f["thema"], f["seed"], tmp))
     check_video(tmp, 8, 60)
     tmp.replace(out)
     return out
@@ -193,7 +202,7 @@ def check_video(p, kurz=61.5, lang=110):
 def new_episode(state, t0):
     nr = max([f["nr"] for f in state["folgen"]], default=0) + 1
     modus, thema = choose(state, nr, t0)
-    orig = [m for m in SZENEN if not any(x["modus"] == m for x in state["folgen"])] if CONFIG["format"] == "ruhig" else []
+    orig = [m for m in RUHIG if not any(x["modus"] == m for x in state["folgen"])] if CONFIG["format"] == "ruhig" else []
     if orig:                                   # zuerst die drei abgenommenen Videos
         modus, thema = orig[0], "regenbogen"
     for versuch in range(5):
