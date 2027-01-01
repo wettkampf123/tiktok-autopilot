@@ -74,7 +74,7 @@
     10
    ],
    "post": "6b34e8561ce30ac4b7d97ecf",
-   "views": 0.0
+   "views": 84.0
   },
   {
    "nr": 4,
@@ -102,7 +102,7 @@
     6
    ],
    "post": "6b34e858066df54c82731f28",
-   "views": 0.0
+   "views": 74.0
   },
   {
    "nr": 5,
@@ -126,14 +126,14 @@
     4
    ],
    "post": "6b34e85a066df54c82731f47",
-   "views": 0.0
+   "views": 70.0
   },
   {
    "nr": 6,
    "modus": "ring",
    "thema": "essen",
    "seed": 600,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2027-01-01T11:15:00+00:00",
    "ranking": [
     6,
@@ -149,15 +149,16 @@
     10,
     2
    ],
-   "post": "6b35c8d00ddb17bb3e357d8c"
+   "post": "6b35c8d00ddb17bb3e357d8c",
+   "views": 0.0
   },
   {
    "nr": 7,
    "modus": "gebiet",
    "thema": "buchstaben",
    "seed": 700,
-   "status": "geplant",
-   "slot": "2027-01-01T16:45:00+00:00",
+   "status": "ersetzt",
+   "slot": null,
    "ranking": [
     8,
     2,
@@ -176,15 +177,16 @@
     15,
     0
    ],
-   "post": "6b366740bb0f54f22de8c47c"
+   "post": "6b366740bb0f54f22de8c47c",
+   "alter_slot": "2027-01-01T16:45:00+00:00"
   },
   {
    "nr": 8,
    "modus": "ring",
    "thema": "laender",
    "seed": 800,
-   "status": "geplant",
-   "slot": "2027-01-01T19:30:00+00:00",
+   "status": "ersetzt",
+   "slot": null,
    "ranking": [
     5,
     9,
@@ -203,15 +205,16 @@
     11,
     4
    ],
-   "post": "6b366740bb0f54f22de8c47e"
+   "post": "6b366740bb0f54f22de8c47e",
+   "alter_slot": "2027-01-01T19:30:00+00:00"
   },
   {
    "nr": 9,
    "modus": "rennen",
    "thema": "monate",
    "seed": 900,
-   "status": "geplant",
-   "slot": "2027-01-02T11:15:00+00:00",
+   "status": "ersetzt",
+   "slot": null,
    "ranking": [
     4,
     3,
@@ -226,7 +229,61 @@
     8,
     7
    ],
-   "post": "6b3719d8bb0f54f22d37670a"
+   "post": "6b3719d8bb0f54f22d37670a",
+   "alter_slot": "2027-01-02T11:15:00+00:00"
+  },
+  {
+   "nr": 10,
+   "modus": "domino",
+   "thema": "regenbogen",
+   "seed": 1000,
+   "status": "geplant",
+   "slot": "2027-01-01T16:45:00+00:00",
+   "original": true,
+   "anzahl": 321,
+   "post": "6b37c5177dc5efb27349a4d4"
+  },
+  {
+   "nr": 11,
+   "modus": "murmeln",
+   "thema": "regenbogen",
+   "seed": 1100,
+   "status": "geplant",
+   "slot": "2027-01-01T19:30:00+00:00",
+   "original": true,
+   "anzahl": 280,
+   "post": "6b37c5185491fab350344d82"
+  },
+  {
+   "nr": 12,
+   "modus": "pendel",
+   "thema": "regenbogen",
+   "seed": 1200,
+   "status": "geplant",
+   "slot": "2027-01-02T11:15:00+00:00",
+   "original": true,
+   "anzahl": 13,
+   "post": "6b37c51a7dc5efb27349a4d7"
+  },
+  {
+   "nr": 13,
+   "modus": "domino",
+   "thema": "feuer",
+   "seed": 1300,
+   "status": "geplant",
+   "slot": "2027-01-02T16:45:00+00:00",
+   "anzahl": 238,
+   "post": "6b37c51b57624d7ef7cdac14"
+  },
+  {
+   "nr": 14,
+   "modus": "pendel",
+   "thema": "beeren",
+   "seed": 1400,
+   "status": "geplant",
+   "slot": "2027-01-02T19:30:00+00:00",
+   "anzahl": 13,
+   "post": "6b37c51d7dc5efb27349a5ad"
   }
  ]
 }
