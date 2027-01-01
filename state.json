@@ -81,7 +81,7 @@
    "modus": "gebiet",
    "thema": "buchstaben",
    "seed": 400,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2026-12-31T16:45:00+00:00",
    "ranking": [
     15,
@@ -101,14 +101,15 @@
     10,
     6
    ],
-   "post": "6b34e858066df54c82731f28"
+   "post": "6b34e858066df54c82731f28",
+   "views": 0.0
   },
   {
    "nr": 5,
    "modus": "rennen",
    "thema": "sternzeichen",
    "seed": 500,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2026-12-31T19:30:00+00:00",
    "ranking": [
     8,
@@ -124,7 +125,8 @@
     9,
     4
    ],
-   "post": "6b34e85a066df54c82731f47"
+   "post": "6b34e85a066df54c82731f47",
+   "views": 0.0
   },
   {
    "nr": 6,
@@ -202,6 +204,29 @@
     4
    ],
    "post": "6b366740bb0f54f22de8c47e"
+  },
+  {
+   "nr": 9,
+   "modus": "rennen",
+   "thema": "monate",
+   "seed": 900,
+   "status": "geplant",
+   "slot": "2027-01-02T11:15:00+00:00",
+   "ranking": [
+    4,
+    3,
+    10,
+    0,
+    6,
+    5,
+    1,
+    2,
+    9,
+    11,
+    8,
+    7
+   ],
+   "post": "6b3719d8bb0f54f22d37670a"
   }
  ]
 }
