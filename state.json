@@ -22,7 +22,7 @@
     1
    ],
    "post": "6b34e8522d966fc1e390dce6",
-   "views": 84.0
+   "views": 85.0
   },
   {
    "nr": 2,
@@ -50,7 +50,7 @@
     7
    ],
    "post": "6b34e8546fcef7f14cec1abd",
-   "views": 87.0
+   "views": 88.0
   },
   {
    "nr": 3,
@@ -74,7 +74,7 @@
     10
    ],
    "post": "6b34e8561ce30ac4b7d97ecf",
-   "views": 84.0
+   "views": 87.0
   },
   {
    "nr": 4,
@@ -102,7 +102,7 @@
     6
    ],
    "post": "6b34e858066df54c82731f28",
-   "views": 74.0
+   "views": 78.0
   },
   {
    "nr": 5,
@@ -126,7 +126,7 @@
     4
    ],
    "post": "6b34e85a066df54c82731f47",
-   "views": 70.0
+   "views": 75.0
   },
   {
    "nr": 6,
@@ -150,7 +150,7 @@
     2
    ],
    "post": "6b35c8d00ddb17bb3e357d8c",
-   "views": 0.0
+   "views": 80.0
   },
   {
    "nr": 7,
@@ -242,7 +242,7 @@
    "original": true,
    "anzahl": 321,
    "post": "6b37c5177dc5efb27349a4d4",
-   "views": 0.0
+   "views": 84.0
   },
   {
    "nr": 11,
@@ -254,48 +254,137 @@
    "original": true,
    "anzahl": 280,
    "post": "6b37c5185491fab350344d82",
-   "views": 0.0
+   "views": 61.0
   },
   {
    "nr": 12,
    "modus": "pendel",
    "thema": "regenbogen",
    "seed": 1200,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2027-01-02T11:15:00+00:00",
    "original": true,
    "anzahl": 13,
-   "post": "6b37c51a7dc5efb27349a4d7"
+   "post": "6b37c51a7dc5efb27349a4d7",
+   "views": 0.0
   },
   {
    "nr": 13,
    "modus": "domino",
    "thema": "feuer",
    "seed": 1300,
-   "status": "geplant",
-   "slot": "2027-01-02T16:45:00+00:00",
+   "status": "ersetzt",
+   "slot": null,
    "anzahl": 238,
-   "post": "6b37c51b57624d7ef7cdac14"
+   "post": "6b37c51b57624d7ef7cdac14",
+   "alter_slot": "2027-01-02T16:45:00+00:00"
   },
   {
    "nr": 14,
    "modus": "pendel",
    "thema": "beeren",
    "seed": 1400,
-   "status": "geplant",
-   "slot": "2027-01-02T19:30:00+00:00",
+   "status": "ersetzt",
+   "slot": null,
    "anzahl": 13,
-   "post": "6b37c51d7dc5efb27349a5ad"
+   "post": "6b37c51d7dc5efb27349a5ad",
+   "alter_slot": "2027-01-02T19:30:00+00:00"
   },
   {
    "nr": 15,
    "modus": "klinge",
    "thema": "regenbogen",
    "seed": 1500,
+   "status": "ersetzt",
+   "slot": null,
+   "anzahl": 16384,
+   "post": "6b386a6b85d68a419c8e81e5",
+   "alter_slot": "2027-01-03T11:15:00+00:00"
+  },
+  {
+   "nr": 16,
+   "modus": "sechseck",
+   "thema": "chaos",
+   "seed": 1600,
+   "status": "geplant",
+   "slot": "2027-01-02T16:45:00+00:00",
+   "original": true,
+   "anzahl": 100,
+   "post": "6b390550392b2fb2d34ff208"
+  },
+  {
+   "nr": 17,
+   "modus": "stroemung",
+   "thema": "ozean",
+   "seed": 1700,
+   "status": "geplant",
+   "slot": "2027-01-02T19:30:00+00:00",
+   "original": true,
+   "anzahl": 103,
+   "post": "6b390551392b2fb2d34ff21a"
+  },
+  {
+   "nr": 18,
+   "modus": "fuenfeck",
+   "thema": "food",
+   "seed": 1800,
+   "status": "geplant",
+   "slot": "2027-01-02T21:45:00+00:00",
+   "original": true,
+   "anzahl": 107,
+   "post": "6b39055285d68a419cd19efc"
+  },
+  {
+   "nr": 19,
+   "modus": "orbit",
+   "thema": "planeten",
+   "seed": 1900,
    "status": "geplant",
    "slot": "2027-01-03T11:15:00+00:00",
-   "anzahl": 16384,
-   "post": "6b386a6b85d68a419c8e81e5"
+   "original": true,
+   "anzahl": 100,
+   "post": "6b3905545491fab350c0873b"
+  },
+  {
+   "nr": 20,
+   "modus": "kreis",
+   "thema": "katzen",
+   "seed": 2000,
+   "status": "geplant",
+   "slot": "2027-01-03T14:15:00+00:00",
+   "original": true,
+   "anzahl": 103,
+   "post": "6b3905557dc5efb273d76f4b"
+  },
+  {
+   "nr": 21,
+   "modus": "achteck",
+   "thema": "werkzeug",
+   "seed": 2100,
+   "status": "geplant",
+   "slot": "2027-01-03T16:45:00+00:00",
+   "anzahl": 98,
+   "post": "6b39055685d68a419cd19f58"
+  },
+  {
+   "nr": 22,
+   "modus": "stroemung",
+   "thema": "drachen",
+   "seed": 2200,
+   "status": "geplant",
+   "slot": "2027-01-03T19:30:00+00:00",
+   "anzahl": 119,
+   "post": "6b3905574ded4d9c918e194a"
+  },
+  {
+   "nr": 23,
+   "modus": "sechseck",
+   "thema": "schatz",
+   "seed": 2300,
+   "status": "geplant",
+   "slot": "2027-01-03T21:45:00+00:00",
+   "anzahl": 107,
+   "post": "6b3905595491fab350c08875"
   }
  ]
 }
