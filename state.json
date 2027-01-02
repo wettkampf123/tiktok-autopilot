@@ -237,22 +237,24 @@
    "modus": "domino",
    "thema": "regenbogen",
    "seed": 1000,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2027-01-01T16:45:00+00:00",
    "original": true,
    "anzahl": 321,
-   "post": "6b37c5177dc5efb27349a4d4"
+   "post": "6b37c5177dc5efb27349a4d4",
+   "views": 0.0
   },
   {
    "nr": 11,
    "modus": "murmeln",
    "thema": "regenbogen",
    "seed": 1100,
-   "status": "geplant",
+   "status": "gesendet",
    "slot": "2027-01-01T19:30:00+00:00",
    "original": true,
    "anzahl": 280,
-   "post": "6b37c5185491fab350344d82"
+   "post": "6b37c5185491fab350344d82",
+   "views": 0.0
   },
   {
    "nr": 12,
@@ -284,6 +286,16 @@
    "slot": "2027-01-02T19:30:00+00:00",
    "anzahl": 13,
    "post": "6b37c51d7dc5efb27349a5ad"
+  },
+  {
+   "nr": 15,
+   "modus": "klinge",
+   "thema": "regenbogen",
+   "seed": 1500,
+   "status": "geplant",
+   "slot": "2027-01-03T11:15:00+00:00",
+   "anzahl": 16384,
+   "post": "6b386a6b85d68a419c8e81e5"
   }
  ]
 }
