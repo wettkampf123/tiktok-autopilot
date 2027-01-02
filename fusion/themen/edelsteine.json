@@ -1,0 +1,42 @@
+{
+ "id": "edelsteine",
+ "titel": "What is the RAREST gem?",
+ "hook": "every fusion gets rarer",
+ "namen": [
+  "PEBBLE",
+  "QUARTZ",
+  "AMBER",
+  "AMETHYST",
+  "JADE",
+  "SAPPHIRE",
+  "EMERALD",
+  "RUBY",
+  "OPAL",
+  "THE DIAMOND"
+ ],
+ "items": [
+  "grey pebble",
+  "clear quartz crystal cluster",
+  "amber stone",
+  "purple amethyst crystal",
+  "polished jade stone",
+  "blue cut sapphire",
+  "green cut emerald",
+  "red cut ruby",
+  "round rainbow opal"
+ ],
+ "final": "a colossal flawless brilliant cut diamond radiating rainbow light, golden ornate crown setting on top",
+ "bg": "dark crystal cave with faint glowing crystals",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, no face",
+ "orb": 1,
+ "farben": [
+  "#5ff0ff",
+  "#ff5fd8",
+  "#8f7bff",
+  "#6dffb0"
+ ],
+ "vox": "kristall",
+ "bpm": 104,
+ "root": 45,
+ "tags": "#gems #crystals"
+}

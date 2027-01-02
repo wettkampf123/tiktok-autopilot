@@ -1,0 +1,42 @@
+{
+ "id": "candy",
+ "titel": "How SWEET will it get?",
+ "hook": "sugar level: illegal",
+ "namen": [
+  "JELLY BEAN",
+  "GUMMY BEAR",
+  "MACARON",
+  "LOLLIPOP",
+  "CUPCAKE",
+  "ICE CREAM",
+  "WAFFLE",
+  "CHOCOLATE",
+  "GUMBALLS",
+  "CANDY GOD"
+ ],
+ "items": [
+  "pink jelly bean",
+  "red gummy bear",
+  "mint macaron",
+  "round swirl lollipop",
+  "cupcake with cherry",
+  "ice cream scoop cone",
+  "round waffle with cream",
+  "heart shaped chocolate box",
+  "gumball machine"
+ ],
+ "final": "an absurd giant candy monster ball made of gummies, lollipops, donuts and chocolate dripping with caramel, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark dreamy candy land with pastel glowing lollipop trees",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ff6fc8",
+  "#7fe8ff",
+  "#ffe066",
+  "#b98aff"
+ ],
+ "vox": "mampf",
+ "bpm": 120,
+ "root": 48,
+ "tags": "#candy #sweet"
+}

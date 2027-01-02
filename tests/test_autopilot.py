@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, Thread
 import pytest
 
 from autopilot import __main__ as cli
-from autopilot import audio, core, sim
+from autopilot import audio, core, fusion, sim
 from autopilot.buffer_api import Buffer, BufferError
 from autopilot.katalog import FARBEN, RUHIG, SZENEN
 from autopilot.themes import MODES, THEMES
@@ -111,7 +111,10 @@ def world(tmp_path, monkeypatch):
     fake.rendered = []
 
     def quick(state, f):       # echtes Rendern prüft der Demo-Lauf
-        if f["modus"] in SZENEN:
+        if f["modus"] in fusion.ARENEN:
+            assert f["thema"] in fusion.ALLE
+            f["anzahl"] = 100
+        elif f["modus"] in SZENEN:
             assert f["thema"] in FARBEN
             f["anzahl"] = 280
         else:
@@ -139,7 +142,7 @@ def day():
     cli.pruefen(); cli.auswerten(); cli.rendern(); bereitstellen(); cli.posten(); cli.bericht()
 
 
-@pytest.fixture(params=["ruhig", "kampf"])
+@pytest.fixture(params=["fusion", "ruhig", "kampf"])
 def format(request, monkeypatch):
     monkeypatch.setitem(core.CONFIG, "format", request.param)
     return request.param
@@ -150,19 +153,20 @@ def nummer(p):
 
 
 def test_ablauf_ueber_mehrere_tage(world, format):
-    gut, gut_text, schwach = ("rennen", "Murmelrennen", "ring") if format == "kampf" else ("ringe", "break the rings No.", "glas")
+    gut, schwach = {"kampf": ("rennen", "ring"), "ruhig": ("ringe", "glas"), "fusion": ("orbit", "kreis")}[format]
     for d in range(12):
         world.clock = T0 + timedelta(days=d)
         for p in world.posts:
             if p["dueAt"] < world.clock.strftime("%Y-%m-%dT%H:%M:%S"):
-                p["status"], p["views"] = "sent", 5000 if gut_text in p["text"] else 500
+                art = next(f["modus"] for f in core.load()["folgen"] if f["nr"] == int(nummer(p)))
+                p["status"], p["views"] = "sent", 5000 if art == gut else 500
         for f in core.VIDEOS.glob("*") if core.VIDEOS.exists() else []:
             f.unlink()                       # jeder Lauf startet auf einem leeren Rechner
         day()
         day()                                # zweiter Lauf am Tag darf nichts verdoppeln
     st = core.load()
     due = [p["dueAt"] for p in world.posts]
-    assert len(due) == len(set(due)) == 12 * 3 + 1 and due == sorted(due)
+    assert len(due) == len(set(due)) == 12 * len(core.CONFIG["slots"]) + 2 and due == sorted(due)
     assert len({nummer(p) for p in world.posts}) == len(world.posts)
     assert len(world.rendered) == len(set(world.rendered)) == len(world.posts)
     p = world.posts[0]
@@ -176,6 +180,11 @@ def test_ablauf_ueber_mehrere_tage(world, format):
         m = [f["modus"] for f in st["folgen"]][3:]
         assert all(sum(x in RUHIG for x in m[i:i + 3]) <= 1 for i in range(len(m) - 2))
         assert all(len(set(m[i:i + 5])) == 5 for i in range(len(m) - 4)) and len(set(m)) == len(SZENEN)
+    if format == "fusion":                                   # erst die fünf abgenommenen, dann kein Thema zu früh wieder, jede Arena kommt vor
+        t = [f["thema"] for f in st["folgen"]]
+        assert t[:5] == fusion.ERSTE and "mix" in t and len(set(t)) > 20
+        assert all(len(set(x for x in t[i:i + 15] if x != "mix")) == sum(x != "mix" for x in t[i:i + 15]) for i in range(len(t) - 14))
+        assert {f["modus"] for f in st["folgen"]} == set(fusion.ARENEN)
     assert all(a["modus"] != b["modus"] for a, b in zip(st["folgen"], st["folgen"][1:]))
 
 
@@ -236,6 +245,8 @@ def test_drei_fehlschlaege_schlagen_alarm(world):
 @pytest.mark.parametrize("fault", [None, "500 nach löschen", "löschen abgelehnt", "kein löschen", "ein video zu wenig"])
 def test_umstellung_ersetzt_nur_kuenftige_alte_beitraege(world, monkeypatch, fault):
     monkeypatch.setitem(core.CONFIG, "format", "kampf")
+    monkeypatch.setitem(core.CONFIG, "max_pro_lauf", 5)
+    monkeypatch.setitem(core.CONFIG, "slots", ["12:15", "17:45", "20:30"])
     day()
     alt = list(world.posts)
     world.clock = T0 + timedelta(hours=8)                    # der erste Beitrag ist erschienen
@@ -260,9 +271,62 @@ def test_umstellung_ersetzt_nur_kuenftige_alte_beitraege(world, monkeypatch, fau
     assert [f["modus"] for f in st["folgen"] if f.get("original")] == list(RUHIG)
 
 
+def test_umstellung_auf_fusion(world, monkeypatch):
+    """Geplante Videos des vorigen Formats werden ersetzt, ihre Termine bleiben besetzt, und es kommen zwei Termine dazu."""
+    monkeypatch.setitem(core.CONFIG, "format", "ruhig")
+    monkeypatch.setitem(core.CONFIG, "slots", ["12:15", "17:45", "20:30"])
+    day()
+    alt = [p["dueAt"] for p in world.posts]
+    monkeypatch.setitem(core.CONFIG, "format", "fusion")
+    monkeypatch.setitem(core.CONFIG, "slots", ["12:15", "15:15", "17:45", "20:30", "22:45"])
+    day()
+    day()
+    due = [p["dueAt"] for p in world.posts]
+    assert len(due) == len(set(due)) and set(alt) <= set(due) and len(due) == 7
+    assert all("fusion No." in p["text"] for p in world.posts)
+
+
+def test_fusion_auftraege():
+    import numpy as np
+    from PIL import Image
+    assert len(fusion.THEMEN) >= 25
+    for name, t in fusion.THEMEN.items():
+        assert len(t["namen"]) == 10 and len(t["farben"]) == 4 and len(t["titel"]) <= 32, name
+    for nr in range(1, 120):
+        for thema in ("mix", list(fusion.THEMEN)[nr % len(fusion.THEMEN)]):
+            f = dict(nr=nr, modus=list(fusion.ARENEN)[nr % 6], thema=thema, anzahl=100)
+            t = fusion.auftrag(f["modus"], thema, nr)
+            assert t == fusion.auftrag(f["modus"], thema, nr) and len(t["bilder"]) == len(t["bildfarben"]) == len(t["orben"]) == 10
+            assert len(set(t["bilder"])) == 10 and all(fusion.Path(p).exists() for p in [*t["bilder"], t["hintergrund"]])
+            c = core.caption(f)
+            assert f"No. {nr} " in c and "{" not in c and len(c) < 300 and not re.search("[äöüß]|Folge", c)
+    for p in (fusion.ORT / "bilder" / "dinos").glob("[0-9]*.webp"):            # freigestellt: Ecken sind durchsichtig
+        assert np.array(Image.open(p).convert("RGBA"))[0, 0, 3] == 0
+
+
+@pytest.mark.parametrize("modus", list(fusion.ARENEN))
+def test_fusion_ablauf(modus, tmp_path):
+    """Jede Arena liefert einen Ablauf, der bei genau einem Endgegner endet; der Ton passt zur Länge."""
+    import soundfile
+    job = tmp_path / "a.json"
+    thema = dict(kreis="hunde", sechseck="roboter", fuenfeck="edelsteine", orbit="dinos", stroemung="ozean", achteck="mix")[modus]
+    job.write_text(json.dumps(fusion.auftrag(modus, thema, 7)))
+    seed, takt = fusion.waehlen(job, 7)
+    fusion._lauf("node", fusion.ORT / "sim.js", job, seed, tmp_path / "s.json", takt)
+    s = json.loads((tmp_path / "s.json").read_text())
+    assert [c[1] for c in s["frames"][-1]] == [10] and 63 <= len(s["frames"]) / 60 <= 79
+    merges = [e["t"] for e in s["ev"] if e["k"] == "merge"]
+    assert len(merges) > 70 and merges == sorted(merges)
+    for bild in s["frames"][::40]:                                 # niemand verlässt die Arena
+        assert all((c[2] - 540) ** 2 + (c[3] - 850) ** 2 < (s["RO"] + 25) ** 2 for c in bild)
+    fusion._lauf(fusion.sys.executable, fusion.ORT / "ton.py", tmp_path / "s.json", tmp_path / "t.wav")
+    y, sr = soundfile.read(tmp_path / "t.wav")
+    assert abs(len(y) / sr - s["dauer"]) < .5 and .3 < abs(y).max() <= .95
+
+
 def test_sommerzeit():
     s = core.slots(datetime(2027, 3, 27, 20, 0, tzinfo=timezone.utc))
-    assert [x.strftime("%d %H:%M") for x in s] == ["28 10:15", "28 15:45", "28 18:30"]
+    assert [x.strftime("%d %H:%M") for x in s] == ["27 21:45", "28 10:15", "28 13:15", "28 15:45", "28 18:30", "28 20:45"]
 
 
 def test_texte_und_wertung():

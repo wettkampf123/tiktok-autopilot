@@ -1,0 +1,42 @@
+{
+ "id": "gemuese",
+ "titel": "Who is the VEGGIE boss?",
+ "hook": "eat your greens",
+ "namen": [
+  "PEA",
+  "RADISH",
+  "TOMATO",
+  "ONION",
+  "CARROT",
+  "BROCCOLI",
+  "PEPPER",
+  "EGGPLANT",
+  "CABBAGE",
+  "PUMPKIN LORD"
+ ],
+ "items": [
+  "single green pea",
+  "red radish",
+  "tomato",
+  "onion",
+  "chubby carrot",
+  "broccoli",
+  "yellow bell pepper",
+  "eggplant",
+  "green cabbage"
+ ],
+ "final": "a gigantic muscular evil pumpkin with glowing orange eyes and vines, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark vegetable garden at night, moonlight and fireflies",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#7bff4f",
+  "#ff8a3d",
+  "#ffd93d",
+  "#c46bff"
+ ],
+ "vox": "mampf",
+ "bpm": 118,
+ "root": 43,
+ "tags": "#vegetables #veggies"
+}

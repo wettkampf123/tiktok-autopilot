@@ -1,0 +1,42 @@
+{
+ "id": "werkzeug",
+ "titel": "What is the ULTIMATE tool?",
+ "hook": "starts with one screw",
+ "namen": [
+  "SCREW",
+  "NUT",
+  "TAPE",
+  "HAMMER",
+  "PAINT",
+  "DRILL",
+  "SAW BLADE",
+  "TOOLBOX",
+  "CHAINSAW",
+  "THE MACHINE"
+ ],
+ "items": [
+  "shiny screw",
+  "hexagonal metal nut",
+  "yellow tape measure",
+  "chubby hammer",
+  "open paint bucket, blue paint",
+  "chubby orange power drill",
+  "round saw blade",
+  "red toolbox",
+  "chubby chainsaw"
+ ],
+ "final": "a gigantic golden excavator machine monster with many tool arms, compact round shape, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark workshop at night with sparks and warm lamps",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ffb03d",
+  "#5fe0ff",
+  "#ff5f4f",
+  "#b8ff5f"
+ ],
+ "vox": "robo",
+ "bpm": 124,
+ "root": 40,
+ "tags": "#tools #diy"
+}

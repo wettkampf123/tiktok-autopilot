@@ -1,0 +1,42 @@
+{
+ "id": "farm",
+ "titel": "Who runs the FARM?",
+ "hook": "wait for the last chick",
+ "namen": [
+  "EGG",
+  "CHICK",
+  "RABBIT",
+  "DUCKLING",
+  "CHICKEN",
+  "PIG",
+  "SHEEP",
+  "GOAT",
+  "COW",
+  "THE BULL"
+ ],
+ "items": [
+  "white egg",
+  "yellow fluffy chick",
+  "white rabbit head",
+  "duckling",
+  "round chicken",
+  "pink pig head",
+  "fluffy sheep head",
+  "goat head",
+  "cow head"
+ ],
+ "final": "a gigantic muscular majestic bull head with golden horns and nose ring, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark farm at night with a red barn, stars and lanterns",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ffd34f",
+  "#7bff6b",
+  "#ff8a6b",
+  "#6bc8ff"
+ ],
+ "vox": "wuff",
+ "bpm": 120,
+ "root": 45,
+ "tags": "#farm #animals"
+}

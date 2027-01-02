@@ -1,0 +1,42 @@
+{
+ "id": "spielzeug",
+ "titel": "Which toy WINS?",
+ "hook": "your childhood in 60 seconds",
+ "namen": [
+  "DICE",
+  "YOYO",
+  "SPINNING TOP",
+  "TEDDY",
+  "PUZZLE CUBE",
+  "ROBOT TOY",
+  "BEACH BALL",
+  "ROCKING HORSE",
+  "JACK IN A BOX",
+  "TEDDY TITAN"
+ ],
+ "items": [
+  "red dice",
+  "colorful yoyo",
+  "wooden spinning top",
+  "teddy bear head",
+  "generic colorful wooden puzzle cube",
+  "wind up tin toy robot",
+  "beach ball",
+  "rocking horse, compact",
+  "jack in the box"
+ ],
+ "final": "a gigantic glorious golden teddy bear with a red cape, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark kids room at night with fairy lights and toy shelves",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ff5f5f",
+  "#ffd93d",
+  "#5fa8ff",
+  "#7bff8a"
+ ],
+ "vox": "boing",
+ "bpm": 126,
+ "root": 48,
+ "tags": "#toys #nostalgia"
+}

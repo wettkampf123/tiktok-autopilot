@@ -1,0 +1,42 @@
+{
+ "id": "hunde",
+ "titel": "Who is the BEST boy?",
+ "hook": "wait for the last puppy",
+ "namen": [
+  "PUPPY",
+  "CHIHUAHUA",
+  "PUG",
+  "CORGI",
+  "SHIBA",
+  "BEAGLE",
+  "POODLE",
+  "HUSKY",
+  "ROTTWEILER",
+  "KING DOG"
+ ],
+ "items": [
+  "tiny sleepy beige puppy head",
+  "chihuahua head",
+  "pug head",
+  "corgi head",
+  "shiba inu head",
+  "beagle head",
+  "fluffy poodle head",
+  "husky head with blue eyes",
+  "rottweiler head"
+ ],
+ "final": "a gigantic fluffy majestic golden retriever head with huge fur, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "cozy park at night with warm bokeh lanterns",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, fluffy fur, round head only, each with a funny expression",
+ "orb": 0,
+ "farben": [
+  "#ffb04f",
+  "#5fc8ff",
+  "#ff6f8f",
+  "#9cff6b"
+ ],
+ "vox": "wuff",
+ "bpm": 126,
+ "root": 45,
+ "tags": "#dog #dogsoftiktok"
+}

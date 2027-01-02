@@ -1,0 +1,47 @@
+{
+ "id": "food",
+ "titel": "How BIG will it get?",
+ "hook": "do NOT watch this hungry",
+ "namen": [
+  "POPCORN",
+  "COOKIE",
+  "FRIES",
+  "TACO",
+  "HOT DOG",
+  "PIZZA",
+  "RAMEN",
+  "BURGER",
+  "CAKE",
+  "THE FOOD GOD"
+ ],
+ "items": [
+  "single popcorn",
+  "chocolate chip cookie",
+  "small box of french fries",
+  "taco",
+  "chubby hot dog with mustard",
+  "pepperoni pizza slice",
+  "ramen bowl with egg",
+  "cheeseburger",
+  "birthday cake with candles"
+ ],
+ "final": "an absurdly gigantic towering round monster burger stacked with fries, pizza, bacon, donuts and melting cheese, wearing a golden crown, smug confident face with sunglasses, glorious",
+ "bg": "dark moody retro diner at night with warm red and orange neon bokeh lights, blurry",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ff5a36",
+  "#ffc42e",
+  "#ff3d8b",
+  "#8dff4f"
+ ],
+ "vox": "mampf",
+ "bpm": 118,
+ "root": 48,
+ "tags": "#food",
+ "original": {
+  "modus": "fuenfeck",
+  "seed": 3,
+  "takt": 0.54
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "id": "drachen",
+ "titel": "What hatches at the END?",
+ "hook": "the last egg decides",
+ "namen": [
+  "DRAGON EGG",
+  "HATCHLING",
+  "FOREST DRAGON",
+  "WATER DRAGON",
+  "ICE DRAGON",
+  "STORM DRAGON",
+  "SHADOW DRAGON",
+  "FIRE DRAGON",
+  "CRYSTAL DRAGON",
+  "DRAGON EMPEROR"
+ ],
+ "items": [
+  "scaly golden dragon egg",
+  "tiny green baby dragon",
+  "leafy green dragon head",
+  "blue water dragon head",
+  "white ice dragon head with crystals",
+  "yellow electric dragon head",
+  "dark purple dragon head",
+  "red fire dragon head",
+  "pink crystal dragon head"
+ ],
+ "final": "an immense legendary golden emperor dragon head with glowing eyes, flames and giant horns, epic, circular composition",
+ "bg": "dark fantasy mountain castle at night with embers in the air",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ff5f3d",
+  "#5fd8ff",
+  "#a86bff",
+  "#ffd34f"
+ ],
+ "vox": "monster",
+ "bpm": 110,
+ "root": 40,
+ "tags": "#dragon #fantasy"
+}

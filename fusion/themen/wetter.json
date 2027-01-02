@@ -1,0 +1,42 @@
+{
+ "id": "wetter",
+ "titel": "How STRONG will it get?",
+ "hook": "from one drop to ???",
+ "namen": [
+  "RAINDROP",
+  "SNOWFLAKE",
+  "CLOUD",
+  "SUN",
+  "RAIN CLOUD",
+  "RAINBOW",
+  "THUNDER",
+  "BLIZZARD",
+  "TORNADO",
+  "THE HURRICANE"
+ ],
+ "items": [
+  "water droplet",
+  "round ice snowflake",
+  "fluffy white cloud",
+  "smiling sun",
+  "dark rain cloud",
+  "rainbow with clouds, compact",
+  "angry thunder cloud with lightning",
+  "swirling snow storm ball",
+  "chubby tornado"
+ ],
+ "final": "a colossal furious hurricane seen from above, spiral of clouds with a glowing eye in the center and lightning, circular shape, epic",
+ "bg": "dark stormy sky with dramatic clouds and distant lightning",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#5fb8ff",
+  "#b8c8ff",
+  "#ffe04f",
+  "#7b6bff"
+ ],
+ "vox": "wasser",
+ "bpm": 104,
+ "root": 41,
+ "tags": "#weather #storm"
+}

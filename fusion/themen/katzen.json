@@ -1,0 +1,47 @@
+{
+ "id": "katzen",
+ "titel": "Which cat is the FINAL BOSS?",
+ "hook": "wait for the last kitten",
+ "namen": [
+  "KITTEN",
+  "TABBY",
+  "SIAMESE",
+  "CALICO",
+  "BRITISH",
+  "SPHYNX",
+  "LYNX",
+  "PANTHER",
+  "TIGER",
+  "KING CAT"
+ ],
+ "items": [
+  "tiny sleepy white kitten head",
+  "orange tabby cat head",
+  "siamese cat head",
+  "calico cat head",
+  "grey british shorthair cat head, grumpy",
+  "sphynx cat head, hairless",
+  "lynx head with ear tufts",
+  "black panther head with yellow eyes",
+  "tiger head, fierce"
+ ],
+ "final": "a gigantic fluffy majestic lion-cat head with huge golden mane, jeweled golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark cozy magical night sky over rooftops, blurry pink and teal bokeh lights",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, fluffy fur, round head only, each with a funny expression",
+ "orb": 0,
+ "farben": [
+  "#ff5fa2",
+  "#ffb13d",
+  "#4ff0c0",
+  "#7a7bff"
+ ],
+ "vox": "miau",
+ "bpm": 128,
+ "root": 45,
+ "tags": "#cat #catsoftiktok",
+ "original": {
+  "modus": "kreis",
+  "seed": 3,
+  "takt": 0.62
+ }
+}

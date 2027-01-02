@@ -1,0 +1,42 @@
+{
+ "id": "schatz",
+ "titel": "How RICH can you get?",
+ "hook": "it starts with 1 cent",
+ "namen": [
+  "PENNY",
+  "SILVER COIN",
+  "GOLD COIN",
+  "PEARL",
+  "RING",
+  "GOBLET",
+  "GOLD BAR",
+  "MASK",
+  "CROWN",
+  "THE JACKPOT"
+ ],
+ "items": [
+  "copper coin",
+  "silver coin",
+  "gold coin",
+  "pearl in an open shell",
+  "gold ring with a ruby",
+  "golden goblet with jewels",
+  "stack of gold bars",
+  "golden ancient mask",
+  "royal jeweled crown"
+ ],
+ "final": "a gigantic overflowing treasure chest full of gold and gems shaped like a smug face, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark pirate treasure cave with golden light beams",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ffd84f",
+  "#ff9a3d",
+  "#5fffb8",
+  "#ff5f9a"
+ ],
+ "vox": "kristall",
+ "bpm": 116,
+ "root": 41,
+ "tags": "#treasure #gold"
+}

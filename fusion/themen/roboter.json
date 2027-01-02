@@ -1,0 +1,42 @@
+{
+ "id": "roboter",
+ "titel": "What did they BUILD?",
+ "hook": "one more bolt is enough",
+ "namen": [
+  "BOLT",
+  "GEAR",
+  "LIGHT BULB",
+  "BATTERY",
+  "WALKIE",
+  "GAMEPAD",
+  "DRONE",
+  "RETRO ROBOT",
+  "CYBORG",
+  "MEGA MECHA"
+ ],
+ "items": [
+  "shiny metal bolt",
+  "brass gear",
+  "glowing light bulb",
+  "green battery",
+  "yellow walkie talkie",
+  "game controller",
+  "round white drone",
+  "retro tin robot head",
+  "chrome cyborg head with red eye"
+ ],
+ "final": "a colossal epic mecha robot head in gold and black with glowing cyan eyes and energy core",
+ "bg": "dark futuristic robot factory with cyan neon lights",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#4fe8ff",
+  "#ff4f7b",
+  "#ffd34f",
+  "#8a7bff"
+ ],
+ "vox": "robo",
+ "bpm": 128,
+ "root": 38,
+ "tags": "#robot #mecha"
+}

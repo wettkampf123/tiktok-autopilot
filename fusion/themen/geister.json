@@ -1,0 +1,42 @@
+{
+ "id": "geister",
+ "titel": "Would you stay until the END?",
+ "hook": "do not watch at night",
+ "namen": [
+  "CANDLE",
+  "BAT",
+  "PUMPKIN",
+  "GHOST",
+  "SKULL",
+  "CAULDRON",
+  "MUMMY",
+  "VAMPIRE",
+  "WEREWOLF",
+  "THE REAPER"
+ ],
+ "items": [
+  "melting black candle with flame",
+  "round fluffy bat",
+  "carved jack o lantern",
+  "cute white ghost",
+  "white skull",
+  "green bubbling cauldron",
+  "mummy head",
+  "cute vampire head",
+  "werewolf head"
+ ],
+ "final": "a gigantic terrifying but cool grim reaper skull with a dark hood, glowing purple flames and a golden crown",
+ "bg": "spooky dark haunted mansion with fog and a full moon",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#a06bff",
+  "#4fffb0",
+  "#ff8a3d",
+  "#5fb8ff"
+ ],
+ "vox": "monster",
+ "bpm": 106,
+ "root": 38,
+ "tags": "#ghost #spooky"
+}

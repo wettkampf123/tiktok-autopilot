@@ -1,0 +1,47 @@
+{
+ "id": "chaos",
+ "titel": "What is the LAST fusion?",
+ "hook": "random things, 1 survivor",
+ "namen": [
+  "BEAN",
+  "DUCK",
+  "DONUT",
+  "CLOCK",
+  "TOASTER",
+  "CACTUS",
+  "DISCO",
+  "WASHER",
+  "GNOME",
+  "GOLDEN TOILET"
+ ],
+ "items": [
+  "baked bean",
+  "rubber duck",
+  "pink sprinkled donut",
+  "red alarm clock",
+  "toaster with toast",
+  "cactus in a pot",
+  "disco ball",
+  "washing machine",
+  "garden gnome head"
+ ],
+ "final": "a ridiculous majestic solid gold toilet with a royal crown on top, black sunglasses and a smug grinning face, sparkling",
+ "bg": "dark purple surreal dream room with floating blurry household objects and neon light",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ff4fd8",
+  "#ffd23f",
+  "#3df5ff",
+  "#8a5bff"
+ ],
+ "vox": "boing",
+ "bpm": 124,
+ "root": 45,
+ "tags": "#random #weird",
+ "original": {
+  "modus": "sechseck",
+  "seed": 7,
+  "takt": 0.62
+ }
+}

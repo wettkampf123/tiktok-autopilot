@@ -1,0 +1,42 @@
+{
+ "id": "slimes",
+ "titel": "How BIG can slime get?",
+ "hook": "so squishy. wait for it",
+ "namen": [
+  "DROPLET",
+  "PINK SLIME",
+  "BLUE SLIME",
+  "HONEY SLIME",
+  "GALAXY SLIME",
+  "LAVA SLIME",
+  "ICE SLIME",
+  "CYCLOPS",
+  "RAINBOW",
+  "SLIME KING"
+ ],
+ "items": [
+  "tiny green slime droplet",
+  "pink slime blob",
+  "blue slime blob",
+  "golden honey slime blob",
+  "purple galaxy slime blob with stars inside",
+  "glowing lava slime blob",
+  "icy slime blob with frost",
+  "one eyed orange slime monster",
+  "rainbow slime blob with horns"
+ ],
+ "final": "an enormous majestic multi colored slime king blob with many little slimes inside, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark glowing toxic laboratory with bubbling green tanks",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#7dff4f",
+  "#ff5fd0",
+  "#4fd8ff",
+  "#ffd84f"
+ ],
+ "vox": "mampf",
+ "bpm": 116,
+ "root": 43,
+ "tags": "#slime #squishy"
+}

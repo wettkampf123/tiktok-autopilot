@@ -1,0 +1,42 @@
+{
+ "id": "fahrzeuge",
+ "titel": "What is the FASTEST one?",
+ "hook": "from skateboard to ???",
+ "namen": [
+  "SKATEBOARD",
+  "SCOOTER",
+  "BICYCLE",
+  "MOPED",
+  "CAR",
+  "MONSTER TRUCK",
+  "TRAIN",
+  "HELICOPTER",
+  "JET",
+  "MEGA ROCKET"
+ ],
+ "items": [
+  "skateboard seen from the front side, chunky",
+  "chubby scooter",
+  "chunky toy bicycle",
+  "cute retro moped",
+  "small round red car",
+  "monster truck",
+  "chubby steam locomotive",
+  "chubby helicopter",
+  "chubby fighter jet"
+ ],
+ "final": "a gigantic chrome and gold mega space rocket with flames, compact round shape, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark neon city highway at night with light trails",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ff4d3d",
+  "#ffd23f",
+  "#3dc8ff",
+  "#b06bff"
+ ],
+ "vox": "robo",
+ "bpm": 130,
+ "root": 40,
+ "tags": "#cars #rocket"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "obst",
+ "titel": "Which fruit is the FINAL one?",
+ "hook": "so juicy. sound on",
+ "namen": [
+  "BLUEBERRY",
+  "CHERRY",
+  "STRAWBERRY",
+  "LEMON",
+  "ORANGE",
+  "APPLE",
+  "PEACH",
+  "PINEAPPLE",
+  "COCONUT",
+  "MELON KING"
+ ],
+ "items": [
+  "blueberry",
+  "cherry",
+  "strawberry",
+  "lemon",
+  "orange",
+  "red apple",
+  "peach",
+  "round chubby pineapple",
+  "coconut half"
+ ],
+ "final": "a gigantic muscular watermelon with a big grin, juicy red slice cut out, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark tropical beach at night with pink and teal lights",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ff5f6f",
+  "#ffd93d",
+  "#7bff6b",
+  "#ff8ad8"
+ ],
+ "vox": "mampf",
+ "bpm": 120,
+ "root": 48,
+ "tags": "#fruit #juicy"
+}

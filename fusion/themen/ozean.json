@@ -1,0 +1,47 @@
+{
+ "id": "ozean",
+ "titel": "What lives at the BOTTOM?",
+ "hook": "every fusion goes deeper",
+ "namen": [
+  "SHRIMP",
+  "STARFISH",
+  "CLOWNFISH",
+  "CRAB",
+  "PUFFERFISH",
+  "TURTLE",
+  "OCTOPUS",
+  "SHARK",
+  "BLUE WHALE",
+  "THE KRAKEN"
+ ],
+ "items": [
+  "curled shrimp",
+  "orange starfish",
+  "round clownfish",
+  "red crab",
+  "spiky yellow pufferfish",
+  "green sea turtle",
+  "purple octopus",
+  "chubby great white shark",
+  "chubby blue whale"
+ ],
+ "final": "a colossal majestic kraken sea monster, dark teal and purple with glowing cyan eyes and glowing suckers, tentacles curled around its body into a round compact shape, epic and menacing",
+ "bg": "dark deep ocean with god rays from above, tiny bubbles and faint coral silhouettes at the bottom",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#18e0ff",
+  "#2f7bff",
+  "#3dffb5",
+  "#a06bff"
+ ],
+ "vox": "wasser",
+ "bpm": 108,
+ "root": 43,
+ "tags": "#ocean #kraken",
+ "original": {
+  "modus": "stroemung",
+  "seed": 2,
+  "takt": 0.54
+ }
+}

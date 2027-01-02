@@ -1,0 +1,50 @@
+{
+ "id": "planeten",
+ "titel": "What comes after the SUN?",
+ "hook": "wait for the last asteroid",
+ "namen": [
+  "ASTEROID",
+  "MOON",
+  "MARS",
+  "EARTH",
+  "NEPTUNE",
+  "SATURN",
+  "JUPITER",
+  "THE SUN",
+  "BLUE GIANT",
+  "BLACK HOLE"
+ ],
+ "items": [
+  "grey cratered asteroid, roundish",
+  "the Moon",
+  "planet Mars",
+  "planet Earth",
+  "planet Neptune deep blue",
+  "planet Saturn with a small tight ring",
+  "planet Jupiter with bands and red spot",
+  "the blazing Sun, orange fiery sphere",
+  "a blue giant star, electric blue blazing sphere"
+ ],
+ "final": "a spectacular black hole: perfectly black sphere in the center with a brilliant glowing orange and white accretion disk warped around it, circular overall shape, hyper detailed",
+ "bg": "deep space nebula in dark blue and violet with many fine stars",
+ "stil": "Hyper detailed cinematic 3D render, dramatic rim light, vivid colors, perfect sphere, no face",
+ "orb": 0,
+ "fuell": {
+  "6": 1.3
+ },
+ "farben": [
+  "#4f7bff",
+  "#b05bff",
+  "#ff8a3d",
+  "#5fe8ff"
+ ],
+ "vox": "space",
+ "bpm": 100,
+ "root": 41,
+ "tags": "#space #planets",
+ "original": {
+  "modus": "orbit",
+  "seed": 7,
+  "takt": 0.62
+ }
+}

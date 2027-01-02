@@ -1,0 +1,42 @@
+{
+ "id": "instrumente",
+ "titel": "Which one is the LOUDEST?",
+ "hook": "sound on for the last one",
+ "namen": [
+  "BELL",
+  "MARACA",
+  "TRIANGLE",
+  "TAMBOURINE",
+  "UKULELE",
+  "ACCORDION",
+  "FRENCH HORN",
+  "SAXOPHONE",
+  "DRUM",
+  "THE MAESTRO"
+ ],
+ "items": [
+  "small golden bell",
+  "round maraca",
+  "metal triangle instrument",
+  "tambourine",
+  "chubby ukulele",
+  "red accordion",
+  "round french horn",
+  "chubby golden saxophone",
+  "big red drum"
+ ],
+ "final": "a gigantic golden grand piano monster with many speakers and neon lights, compact round shape, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark concert stage with purple and gold spotlights and haze",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ffcf3d",
+  "#ff5f7a",
+  "#5fb8ff",
+  "#a87bff"
+ ],
+ "vox": "kristall",
+ "bpm": 122,
+ "root": 45,
+ "tags": "#music #instruments"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "insekten",
+ "titel": "Would you hold the LAST one?",
+ "hook": "tiny, tiny, HUGE",
+ "namen": [
+  "ANT",
+  "LADYBUG",
+  "BEE",
+  "SNAIL",
+  "CATERPILLAR",
+  "BUTTERFLY",
+  "SPIDER",
+  "SCORPION",
+  "MANTIS",
+  "BEETLE KING"
+ ],
+ "items": [
+  "chubby ant",
+  "ladybug",
+  "round fluffy bee",
+  "snail with spiral shell",
+  "curled green caterpillar",
+  "blue butterfly with round wings",
+  "cute fluffy purple spider",
+  "chubby curled scorpion",
+  "praying mantis head"
+ ],
+ "final": "a colossal armored hercules beetle with golden shell and glowing amber eyes, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark enchanted forest floor at night with glowing mushrooms and fireflies",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#b6ff3d",
+  "#ffb13d",
+  "#3dffd8",
+  "#ff5fa0"
+ ],
+ "vox": "boing",
+ "bpm": 118,
+ "root": 42,
+ "tags": "#bugs #insects"
+}

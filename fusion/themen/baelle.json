@@ -1,0 +1,42 @@
+{
+ "id": "baelle",
+ "titel": "Which BALL beats them all?",
+ "hook": "they only get bigger",
+ "namen": [
+  "MARBLE",
+  "PING PONG",
+  "GOLF BALL",
+  "TENNIS",
+  "BASEBALL",
+  "BOWLING",
+  "VOLLEYBALL",
+  "SOCCER",
+  "BASKETBALL",
+  "THE LEGEND BALL"
+ ],
+ "items": [
+  "glass marble",
+  "orange ping pong ball",
+  "white golf ball",
+  "neon yellow tennis ball",
+  "baseball with red stitches",
+  "purple bowling ball",
+  "white and blue volleyball",
+  "black and white soccer ball",
+  "orange basketball"
+ ],
+ "final": "a gigantic flaming golden trophy ball with crystal facets and lightning, crown on top",
+ "bg": "dark stadium at night with floodlights and haze",
+ "stil": "Hyper detailed glossy 3D render, rim light, vivid colors, perfect sphere, no face, no logos",
+ "orb": 0,
+ "farben": [
+  "#ff7a3d",
+  "#5fd0ff",
+  "#b8ff4f",
+  "#ff5fb0"
+ ],
+ "vox": "boing",
+ "bpm": 130,
+ "root": 45,
+ "tags": "#balls #sports"
+}

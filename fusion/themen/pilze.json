@@ -1,0 +1,42 @@
+{
+ "id": "pilze",
+ "titel": "Would you eat the LAST one?",
+ "hook": "something is growing here",
+ "namen": [
+  "SPORE",
+  "BUTTON",
+  "CHANTERELLE",
+  "BROWN CAP",
+  "FLY AGARIC",
+  "BLUE CAP",
+  "PUFFBALL",
+  "TWIN SHROOM",
+  "TRUFFLE",
+  "SHROOM KING"
+ ],
+ "items": [
+  "glowing green spore ball",
+  "small white button mushroom",
+  "yellow chanterelle mushroom",
+  "brown cap mushroom",
+  "red mushroom with white dots",
+  "glowing blue mushroom",
+  "round puffball mushroom",
+  "two purple mushrooms grown together",
+  "dark truffle"
+ ],
+ "final": "a gigantic ancient glowing mushroom king with a huge cap full of crystals, little houses and lights, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "dark magical mushroom forest with glowing spores",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#ff5f5f",
+  "#5fffd0",
+  "#ffb84f",
+  "#b06bff"
+ ],
+ "vox": "boing",
+ "bpm": 112,
+ "root": 43,
+ "tags": "#mushroom #magic"
+}

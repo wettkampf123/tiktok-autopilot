@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import soundfile
 
-from . import audio, render, sim
+from . import audio, fusion, render, sim
 from .katalog import ANTEIL, FARBEN, RUHIG, SZENEN
 from .themes import MODES, PUNKTE, THEMES
 
@@ -23,7 +23,7 @@ VIDEOS = ROOT / "videos"
 
 def formate():
     """Was der Kanal gerade zeigt: (Szenen, Themen). Umschaltbar in config.json."""
-    return (SZENEN, FARBEN) if CONFIG["format"] == "ruhig" else (MODES, THEMES)
+    return {"fusion": (fusion.ARENEN, fusion.ALLE), "ruhig": (SZENEN, FARBEN), "kampf": (MODES, THEMES)}[CONFIG["format"]]
 
 
 def load():
@@ -81,14 +81,19 @@ def veraltet(state, t0):
 
 def choose(state, nr, t0):
     rng = random.Random(f"wahl-{nr}")
-    last = state["folgen"][-2:]
     modi, themen = formate()
+    gezeigt = [f for f in state["folgen"] if f["status"] != "ersetzt"]
+    letzte = [f["thema"] for f in gezeigt[-2:]]
+    if themen is fusion.ALLE:                  # jedes feste Thema pausiert mindestens 15 Videos, der immer andere Mix nur vier
+        letzte = [f["thema"] for f in gezeigt[-15:] if f["thema"] != "mix"] + [f["thema"] for f in gezeigt[-4:]]
     # Abwechslung: eine Szene kommt frühestens nach vier anderen wieder (bei den drei alten Formaten nach einer)
-    pause = [f["modus"] for f in state["folgen"] if f["status"] != "ersetzt"][-(4 if len(modi) > 5 else 1):]
+    pause = [f["modus"] for f in gezeigt][-(4 if len(modi) > 5 else 1):]
     if set(pause[-2:]) & set(RUHIG):           # nach einer 3D-Szene kommen mindestens zwei Kugelschwärme
         pause += RUHIG
     m = {k: v * ANTEIL.get(k, 1) for k, v in weights(state, "modus", list(modi), t0).items() if k not in pause}
-    t = {k: v for k, v in weights(state, "thema", list(themen), t0).items() if k not in [f["thema"] for f in last]}
+    t = {k: v for k, v in weights(state, "thema", list(themen), t0).items() if k not in letzte}
+    if "mix" in t:                             # etwa jedes fünfte Video
+        t["mix"] *= 4
     pick = lambda d: rng.choices(list(d), list(d.values()))[0]
     return pick(m), pick(t)
 
@@ -106,6 +111,8 @@ def table(state, thema, ranking, before):
 
 
 def caption(f):
+    if f["modus"] in fusion.ARENEN:
+        return fusion.text(f)
     if f["modus"] in SZENEN:
         sz = SZENEN[f["modus"]]
         zeile = random.Random(f"text-{f['nr']}").choice(sz["zeilen"]).format(n=f["anzahl"])
@@ -147,6 +154,13 @@ def render_ruhig(f):
 
 def render_episode(state, f):
     """Gleiche Folge -> gleiche Simulation. Füllt f['ranking'] bzw. f['anzahl'] und schreibt das geprüfte Video."""
+    if f["modus"] in fusion.ARENEN:
+        VIDEOS.mkdir(exist_ok=True)
+        tmp = path(f).with_suffix(".tmp.mp4")
+        f["anzahl"] = fusion.video(f, tmp)
+        check_video(tmp, 61.5, 82)
+        tmp.replace(path(f))
+        return path(f)
     if f["modus"] in SZENEN:
         return render_ruhig(f)
     th, mo = THEMES[f["thema"]], MODES[f["modus"]]
@@ -205,6 +219,10 @@ def new_episode(state, t0):
     orig = [m for m in RUHIG if not any(x["modus"] == m for x in state["folgen"])] if CONFIG["format"] == "ruhig" else []
     if orig:                                   # zuerst die drei abgenommenen Videos
         modus, thema = orig[0], "regenbogen"
+    if CONFIG["format"] == "fusion":           # zuerst die fünf abgenommenen Videos
+        orig = [x for x in fusion.ERSTE if not any(f["thema"] == x and f["modus"] in fusion.ARENEN for f in state["folgen"])]
+        if orig:
+            modus, thema = fusion.THEMEN[orig[0]]["original"]["modus"], orig[0]
     for versuch in range(5):
         f = dict(nr=nr, modus=modus, thema=thema, seed=nr * 100 + versuch, status="fertig", slot=None)
         if orig and versuch == 0:

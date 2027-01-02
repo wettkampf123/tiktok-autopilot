@@ -6,6 +6,9 @@ SUDO=$([ "$(id -u)" = 0 ] && echo "" || echo sudo)
 $SUDO apt-get update -qq
 $SUDO apt-get install -y -qq ffmpeg libegl1 libgl1 >/dev/null
 python3 -m pip install -q -r requirements.txt
+if [ -n "${GITHUB_ACTIONS:-}" ]; then            # in Claude-Sitzungen sind Playwright und Chromium schon da
+  (cd fusion && npm ci --silent --no-audit --no-fund && npx playwright install --with-deps --only-shell chromium >/dev/null)
+fi
 M=vits-piper-de_DE-thorsten-high
 if [ ! -f "models/$M/de_DE-thorsten-high.onnx" ]; then
   mkdir -p models

@@ -1,0 +1,42 @@
+{
+ "id": "dinos",
+ "titel": "Which dino is the LAST one?",
+ "hook": "it starts with one egg",
+ "namen": [
+  "EGG",
+  "BABY DINO",
+  "RAPTOR",
+  "PTERO",
+  "TRICERATOPS",
+  "STEGO",
+  "ANKYLO",
+  "BRONTO",
+  "SPINO",
+  "REX KING"
+ ],
+ "items": [
+  "spotted dinosaur egg with a crack",
+  "baby dinosaur hatchling",
+  "velociraptor head",
+  "chubby pterodactyl",
+  "triceratops head",
+  "chubby stegosaurus",
+  "round ankylosaurus",
+  "chubby long neck dinosaur curled up",
+  "spinosaurus head with sail"
+ ],
+ "final": "a gigantic ferocious T-Rex head roaring, scales glowing with lava cracks, wearing a golden crown and black sunglasses, smug confident grin, legendary",
+ "bg": "prehistoric jungle at night with a distant glowing volcano",
+ "stil": "Glossy premium 3D render, soft studio light, rim light, vivid saturated colors, chunky and compact so that it fills a round silhouette, each with a cute expressive cartoon face",
+ "orb": 1,
+ "farben": [
+  "#7dff5a",
+  "#ffb13d",
+  "#ff5a3d",
+  "#3dffd0"
+ ],
+ "vox": "monster",
+ "bpm": 112,
+ "root": 40,
+ "tags": "#dinosaur #trex"
+}
